@@ -1,0 +1,1 @@
+Code AES-128 va ket qua test tren PC.

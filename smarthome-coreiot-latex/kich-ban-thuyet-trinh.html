@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kịch bản thuyết trình — Nhóm 24</title>
+<style>
+:root {
+  --ink:#182A3A; --muted:#5D7182; --bk:#1E4E79; --accent:#11A7B5;
+  --pale:#EAF4F9; --line:#D6E3EC; --bg:#F6F9FB;
+  --s1:#1E4E79; --s2:#7A4DB8; --s3:#C26A12; --s4:#11A7B5;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:"Segoe UI","Noto Sans",system-ui,sans-serif; color:var(--ink);
+  background:var(--bg); line-height:1.6; font-size:16px; }
+.layout { display:grid; grid-template-columns:270px minmax(0,1fr); max-width:1280px; margin:0 auto; }
+nav { position:sticky; top:0; height:100vh; overflow:auto; padding:24px 18px; border-right:1px solid var(--line); background:#fff; }
+nav .brand { font-weight:700; color:var(--bk); margin-bottom:4px; }
+nav .sub { font-size:13px; color:var(--muted); margin-bottom:16px; }
+nav ul { list-style:none; padding-left:0; margin:0; }
+nav ul ul { padding-left:12px; }
+nav li { margin:2px 0; }
+nav a { color:var(--ink); text-decoration:none; font-size:14px; display:block; padding:3px 8px; border-radius:6px; }
+nav a:hover { background:var(--pale); color:var(--bk); }
+nav ul ul a { font-size:13px; color:var(--muted); }
+main { padding:32px 40px 80px; min-width:0; }
+h1 { color:var(--bk); font-size:28px; margin:0 0 4px; }
+h1 + p { color:var(--muted); margin-top:0; }
+h2 { font-size:22px; margin:0 0 12px; padding-bottom:8px; border-bottom:2px solid var(--line); }
+h3 { font-size:17px; margin:26px 0 8px; color:var(--bk); }
+.block { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px 26px; margin:22px 0;
+  border-left:6px solid var(--line); }
+.block.s1 { border-left-color:var(--s1); } .block.s1 h2 { color:var(--s1); }
+.block.s2 { border-left-color:var(--s2); } .block.s2 h2 { color:var(--s2); }
+.block.s3 { border-left-color:var(--s3); } .block.s3 h2 { color:var(--s3); }
+.block.s4 { border-left-color:var(--s4); } .block.s4 h2 { color:var(--s4); }
+blockquote { margin:10px 0 14px; padding:12px 16px; background:var(--pale); border-radius:8px; border-left:4px solid var(--accent); }
+blockquote p { margin:6px 0; }
+.s1 blockquote { border-left-color:var(--s1); } .s2 blockquote { border-left-color:var(--s2); }
+.s3 blockquote { border-left-color:var(--s3); } .s4 blockquote { border-left-color:var(--s4); }
+.handoff-label { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:22px 0 0; }
+blockquote.handoff { background:#FFF7E6; border-left-color:#E0A100 !important; font-style:italic; }
+table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; display:block; overflow-x:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; vertical-align:top; text-align:left; }
+th { background:var(--bk); color:#fff; font-weight:600; }
+tr:nth-child(even) td { background:#F9FBFD; }
+td blockquote { margin:0; }
+code { background:#EEF3F7; padding:1px 5px; border-radius:4px; font-size:.92em; }
+em { color:var(--muted); }
+li.task { list-style:none; margin-left:-22px; }
+li.task input { transform:scale(1.15); margin-right:6px; accent-color:var(--accent); }
+hr { display:none; }
+.toolbar { display:flex; gap:8px; margin:14px 0 6px; flex-wrap:wrap; }
+.toolbar button { border:1px solid var(--line); background:#fff; color:var(--bk); padding:6px 12px; border-radius:8px; cursor:pointer; font:inherit; font-size:14px; }
+.toolbar button:hover { background:var(--pale); }
+body.big main { font-size:19px; }
+@media (max-width:900px) {
+  .layout { grid-template-columns:1fr; }
+  nav { position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); }
+  main { padding:20px 16px 60px; }
+}
+@media print {
+  nav, .toolbar { display:none; }
+  .layout { display:block; }
+  body { background:#fff; font-size:12pt; }
+  main { padding:0; }
+  .block { break-inside:auto; box-shadow:none; }
+  h2, h3 { break-after:avoid; }
+  blockquote, tr { break-inside:avoid; }
+  th { background:#1E4E79 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">Nhóm 24 · SmartHome CoreIoT</div>
+  <div class="sub">Kịch bản thuyết trình</div>
+  <div class="toc">
+<ul>
+<li><a href="#1-phan-chia-tong-quat-20-phut-hoi-ap">1. Phân chia tổng quát (~20 phút + hỏi đáp)</a></li>
+<li><a href="#2-phan-1-nguyen-vo-anh-quan-trang-18-5-phut">2. Phần 1 — Nguyễn Võ Anh Quân (trang 1–8, ~5 phút)</a><ul>
+<li><a href="#trang-1-bia-15-giay">Trang 1 — Bìa (15 giây)</a></li>
+<li><a href="#trang-2-muc-tieu-pham-vi-va-phan-cong-40-giay">Trang 2 — Mục tiêu, phạm vi và phân công (40 giây)</a></li>
+<li><a href="#trang-3-kien-truc-tong-the-50-giay">Trang 3 — Kiến trúc tổng thể (50 giây)</a></li>
+<li><a href="#trang-4-so-o-bo-tri-can-ho-3d-30-giay">Trang 4 — Sơ đồ bố trí căn hộ 3D (30 giây)</a></li>
+<li><a href="#trang-5-phan-cung-mo-phong-va-firmware-40-giay">Trang 5 — Phần cứng mô phỏng và firmware (40 giây)</a></li>
+<li><a href="#trang-6-cau-hinh-mo-phong-va-hai-custom-chip-35-giay">Trang 6 — Cấu hình mô phỏng và hai Custom Chip (35 giây)</a></li>
+<li><a href="#trang-7-ket-noi-esp32-va-phan-chia-tac-vu-40-giay">Trang 7 — Kết nối ESP32 và phân chia tác vụ (40 giây)</a></li>
+<li><a href="#trang-8-phan-mien-nguon-va-ly-do-chon-chan-40-giay">Trang 8 — Phân miền nguồn và lý do chọn chân (40 giây)</a></li>
+</ul>
+</li>
+<li><a href="#3-phan-2-tran-le-minh-trang-912-45-phut">3. Phần 2 — Trần Lê Minh (trang 9–12, ~4,5 phút)</a><ul>
+<li><a href="#trang-9-pwm-12-bit-pca9685-va-freertos-60-giay">Trang 9 — PWM 12-bit PCA9685 và FreeRTOS (60 giây)</a></li>
+<li><a href="#trang-10-uart-tin-cay-hamming74-va-crc-8-75-giay">Trang 10 — UART tin cậy: Hamming(7,4) và CRC-8 (75 giây)</a></li>
+<li><a href="#trang-11-luong-mot-lenh-rpc-70-giay">Trang 11 — Luồng một lệnh RPC (70 giây)</a></li>
+<li><a href="#trang-12-bao-mat-payload-bang-aes-128-cbc-55-giay">Trang 12 — Bảo mật payload bằng AES-128-CBC (55 giây)</a></li>
+</ul>
+</li>
+<li><a href="#4-phan-3-ho-khanh-hung-trang-1317-45-phut">4. Phần 3 — Hồ Khánh Hưng (trang 13–17, ~4,5 phút)</a><ul>
+<li><a href="#trang-13-coreiot-va-5-luat-65-giay">Trang 13 — CoreIoT và 5 luật (65 giây)</a></li>
+<li><a href="#trang-14-web-app-55-giay">Trang 14 — Web App (55 giây)</a></li>
+<li><a href="#trang-15-kiem-thu-tich-hop-60-giay">Trang 15 — Kiểm thử tích hợp (60 giây)</a></li>
+<li><a href="#trang-16-ung-dung-can-ho-3d-voi-unity-6-50-giay">Trang 16 — Ứng dụng căn hộ 3D với Unity 6 (50 giây)</a></li>
+<li><a href="#trang-17-giao-dien-theo-phong-25-giay">Trang 17 — Giao diện theo phòng (25 giây)</a></li>
+</ul>
+</li>
+<li><a href="#5-phan-4-nguyen-ai-vinh-video-demo-ket-luan-6-phut">5. Phần 4 — Nguyễn Đại Vinh: VIDEO DEMO + kết luận (~6 phút)</a><ul>
+<li><a href="#51-cach-trinh-chieu">5.1. Cách trình chiếu</a></li>
+<li><a href="#52-loi-mo-au-truoc-khi-bam-play-15-giay">5.2. Lời mở đầu (trước khi bấm Play, 15 giây)</a></li>
+<li><a href="#53-kich-ban-quay-loi-thuyet-minh">5.3. Kịch bản quay + lời thuyết minh</a></li>
+<li><a href="#trang-18-ket-luan-va-huong-phat-trien-50-giay">Trang 18 — Kết luận và hướng phát triển (50 giây)</a></li>
+<li><a href="#trang-19-loi-cam-on-10-giay">Trang 19 — Lời cảm ơn (10 giây)</a></li>
+</ul>
+</li>
+<li><a href="#6-checklist-quay-video-va-trinh-chieu-vinh-chu-tri">6. Checklist quay video và trình chiếu (Vinh chủ trì)</a><ul>
+<li><a href="#61-truoc-khi-quay">6.1. Trước khi quay</a></li>
+<li><a href="#62-khi-quay-va-dung">6.2. Khi quay và dựng</a></li>
+<li><a href="#63-truoc-gio-bao-ve">6.3. Trước giờ bảo vệ</a></li>
+</ul>
+</li>
+<li><a href="#7-phan-cong-tra-loi-cau-hoi">7. Phân công trả lời câu hỏi</a></li>
+<li><a href="#8-meo-trinh-bay-chung">8. Mẹo trình bày chung</a></li>
+</ul>
+</div>
+
+</nav>
+<main>
+<div class="toolbar">
+  <button onclick="document.body.classList.toggle('big')">Cỡ chữ lớn / nhỏ</button>
+  <button onclick="window.print()">In / Lưu PDF</button>
+  <button onclick="document.querySelectorAll('li.task input').forEach(c=>c.checked=false);localStorage.removeItem('nhom24-checks')">Bỏ tick checklist</button>
+</div>
+<h1 id="kich-ban-thuyet-trinh-nhom-24">Kịch bản thuyết trình — Nhóm 24</h1>
+<p><strong>Hệ thống nhà thông minh IoT trên nền tảng CoreIoT</strong> · Bộ slide <code>main.pdf</code> (19 trang)</p>
+<blockquote>
+<p>Số trang trong tài liệu này là số ở góc phải dưới slide (x/19), không phải số mục 01–17 trên tiêu đề.</p>
+</blockquote>
+<hr />
+<section class="block "><h2 id="1-phan-chia-tong-quat-20-phut-hoi-ap">1. Phân chia tổng quát (~20 phút + hỏi đáp)</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Thứ tự</th>
+<th>Người nói</th>
+<th style="text-align: center;">Trang</th>
+<th>Nội dung</th>
+<th style="text-align: center;">Thời lượng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><strong>Nguyễn Võ Anh Quân</strong> (2312847)</td>
+<td style="text-align: center;">1–8</td>
+<td>Mở đầu, mục tiêu, kiến trúc, căn hộ, phần cứng, chân ESP32, nguồn</td>
+<td style="text-align: center;">~5 phút</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><strong>Trần Lê Minh</strong> (2312121)</td>
+<td style="text-align: center;">9–12</td>
+<td>PWM + FreeRTOS, UART Hamming/CRC-8, luồng RPC, AES-128</td>
+<td style="text-align: center;">~4,5 phút</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><strong>Hồ Khánh Hưng</strong> (2111396)</td>
+<td style="text-align: center;">13–17</td>
+<td>CoreIoT + 5 luật, Web App, kiểm thử, Mobile 3D Unity</td>
+<td style="text-align: center;">~4,5 phút</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><strong>Nguyễn Đại Vinh</strong> (2053589)</td>
+<td style="text-align: center;">Video demo → 18–19</td>
+<td><strong>Chiếu video demo</strong> (<code>demo-nhom24-vinh.mp4</code>) + thuyết minh ngắn gọn, kết luận, cảm ơn</td>
+<td style="text-align: center;">~4 phút</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nguyên tắc chung</strong></p>
+<ul>
+<li>Mỗi người chỉ nói khối slide của mình, cuối khối có <strong>một câu chuyển giao</strong> gọi tên người kế tiếp (đã soạn sẵn bên dưới).</li>
+<li>Người đang nói tự bấm slide. Người kế tiếp đứng sẵn cạnh máy từ slide áp chót của khối trước.</li>
+<li>Lời thoại dưới đây là <strong>gợi ý để nói tự nhiên</strong>, không cần học thuộc từng chữ; các <strong>con số in đậm</strong> thì nói đúng như slide.</li>
+<li>Video demo quay sẵn; Vinh mở sẵn trình phát video, đồng thời giữ Wokwi + Web App chạy ở tab khác để dự phòng (xem mục 6).</li>
+</ul>
+<hr />
+</section><section class="block s1"><h2 id="2-phan-1-nguyen-vo-anh-quan-trang-18-5-phut">2. Phần 1 — Nguyễn Võ Anh Quân (trang 1–8, ~5 phút)</h2>
+<h3 id="trang-1-bia-15-giay">Trang 1 — Bìa (15 giây)</h3>
+<blockquote>
+<p>"Kính chào thầy và các bạn. Nhóm 24 xin trình bày đề tài <strong>Hệ thống nhà thông minh IoT trên nền tảng CoreIoT</strong>, dưới sự hướng dẫn của thầy Nguyễn Hòa Hưng. Nhóm gồm 4 thành viên: Quân, Vinh, Minh và Hưng. Em là Quân, em xin mở đầu phần trình bày."</p>
+</blockquote>
+<h3 id="trang-2-muc-tieu-pham-vi-va-phan-cong-40-giay">Trang 2 — Mục tiêu, phạm vi và phân công (40 giây)</h3>
+<blockquote>
+<p>"Nhóm đặt ra 5 mục tiêu kỹ thuật. Thứ nhất, mô phỏng một căn hộ <strong>6 phòng</strong> với <strong>18 đầu ra</strong> — 15 LED và 3 servo — cùng <strong>7 đầu vào</strong> cảm biến. Thứ hai, xây dựng đường truyền UART tin cậy 16 byte với Hamming(7,4), CRC-8 và cơ chế ACK theo số thứ tự. Thứ ba, mã hóa payload bằng AES-128-CBC và giải mã chéo trên 4 nền tảng. Thứ tư, đưa dữ liệu lên CoreIoT với Dashboard 6 phòng, 23 thuộc tính và Rule Chain 5 luật. Cuối cùng là Web App và ứng dụng Mobile 3D cùng điều khiển hệ thống.</p>
+<p>Bên phải là phân công: em phụ trách Gateway, Wi-Fi/MQTT, RPC; Vinh làm End Device, Wokwi và PCA9685; Minh làm Hamming, CRC-8, AES và kiểm thử; Hưng làm CoreIoT, Web/Mobile App và báo cáo."</p>
+</blockquote>
+<h3 id="trang-3-kien-truc-tong-the-50-giay">Trang 3 — Kiến trúc tổng thể (50 giây)</h3>
+<blockquote>
+<p>"Hệ thống có 3 tầng. Tầng thiết bị là ESP32 chạy trên Wokwi với <strong>2 task</strong>: End Device điều khiển PCA9685 và đọc cảm biến. Tầng Gateway chạy FreeRTOS, nói chuyện với End Device qua frame UART 16 byte có Hamming, CRC-8, và mã hóa AES trước khi gửi lên. Tầng Cloud là CoreIoT qua MQTT, với 5 luật tự động và hai ứng dụng Web/Mobile.</p>
+<p>Mũi tên hai chiều thể hiện telemetry đi lên và lệnh RPC đi xuống.</p>
+<p>Phía dưới là ánh xạ 6 phòng: phòng khách có BME280 đo nhiệt độ, độ ẩm và dùng kênh CH0 đến CH4 của PCA-A; hai phòng ngủ có cảm biến ánh sáng và 3 LED cộng một servo quạt; bếp có cảm biến gas, DS18B20 cho tủ lạnh và bếp điện điều khiển PWM; hai WC dùng nút nhấn mô phỏng cảm biến hiện diện, đèn nằm trên PCA-B."</p>
+</blockquote>
+<h3 id="trang-4-so-o-bo-tri-can-ho-3d-30-giay">Trang 4 — Sơ đồ bố trí căn hộ 3D (30 giây)</h3>
+<blockquote>
+<p>"Đây là sơ đồ bố trí trên mặt bằng <strong>9 × 10 mét</strong>. Mỗi thiết bị được gắn nhãn đúng kênh PCA9685, chân GPIO và tên thuộc tính trên CoreIoT, ví dụ đèn WC 1 là kênh CH0 của board B địa chỉ 0x41, luật R4 tự tắt sau 30 giây. Tủ điều khiển trung tâm ở góc phải gồm ESP32 và hai board PCA9685."
+<em>(Không đọc chi tiết từng nhãn — slide này để hội đồng nhìn tổng thể.)</em></p>
+</blockquote>
+<h3 id="trang-5-phan-cung-mo-phong-va-firmware-40-giay">Trang 5 — Phần cứng mô phỏng và firmware (40 giây)</h3>
+<blockquote>
+<p>"Trên Wokwi, nhóm dùng hai PCA9685 ở địa chỉ <strong>0x40</strong> và <strong>0x41</strong> để mở rộng ra <strong>15 LED và 3 servo</strong>. Wokwi không có sẵn PCA9685 và BME280 đúng như nhóm cần, nên nhóm tự viết <strong>2 Custom Chip</strong>.</p>
+<p>Firmware chia làm hai task: Gateway lo MQTT/RPC, đọc BME280 và mã hóa AES; End Device đọc ADC, DS18B20, nút WC và phát PWM. Điểm cần nói rõ: <strong>hai task chạy trên cùng một ESP32 nhưng vẫn nói chuyện qua UART thật</strong>, nối chéo hai cổng UART, để mô phỏng đúng mô hình 2 vi điều khiển. Gateway có hàng đợi FIFO 16 lệnh để không mất lệnh khi bấm nhanh."</p>
+</blockquote>
+<h3 id="trang-6-cau-hinh-mo-phong-va-hai-custom-chip-35-giay">Trang 6 — Cấu hình mô phỏng và hai Custom Chip (35 giây)</h3>
+<blockquote>
+<p>"Tổng cộng mạch có <strong>29 linh kiện</strong> và <strong>71 dây nối</strong>. PCA-A dùng đủ 16 kênh cho phòng khách, hai phòng ngủ và bếp; PCA-B dùng 2 kênh cho đèn hai WC. PCA9685 chạy cố định 50 Hz để giữ đúng chu kỳ servo 20 ms.</p>
+<p>Chip BME280 tự viết có thanh trượt nhiệt độ, độ ẩm và mô phỏng cả thanh ghi bù của Bosch, nên dùng được thư viện Adafruit nguyên bản. Ba biến trở mô phỏng gas và ánh sáng, hai nút nhấn mô phỏng cảm biến hiện diện ở WC."</p>
+</blockquote>
+<h3 id="trang-7-ket-noi-esp32-va-phan-chia-tac-vu-40-giay">Trang 7 — Kết nối ESP32 và phân chia tác vụ (40 giây)</h3>
+<blockquote>
+<p>"Bảng này là toàn bộ sơ đồ chân. Nhóm tách <strong>hai bus I2C</strong>: I2C0 ở GPIO21/22 cho BME280, I2C1 ở GPIO18/19 cho hai PCA9685. UART nối chéo GPIO25 sang 16 và 17 sang 26, tốc độ 115200. Ba cảm biến analog dùng <strong>ADC1</strong> ở GPIO34, 35, 32 vì ADC2 bị Wi-Fi chiếm. DS18B20 ở GPIO4 với điện trở kéo lên 4,7 kΩ. Hai nút WC ở GPIO13/14, dùng ngắt cạnh xuống và chống dội.</p>
+<p>Bên phải: Gateway chạy ở Core 0 cùng lõi với Wi-Fi; End Device chạy ở Core 1."</p>
+</blockquote>
+<h3 id="trang-8-phan-mien-nguon-va-ly-do-chon-chan-40-giay">Trang 8 — Phân miền nguồn và lý do chọn chân (40 giây)</h3>
+<blockquote>
+<p>"Nếu làm mạch thật, nhóm chia hai miền nguồn chung GND. Miền <strong>3,3 V</strong> cho logic: ESP32, cảm biến, VCC của PCA9685; 15 LED lấy từ chân PWM mức 3,3 V qua điện trở 220 Ω. Miền <strong>5 V</strong> cấp riêng vào V+ của PCA9685 cho 3 servo, dòng đỉnh ước tính tới 1,5 A, nên khuyến nghị nguồn 5 V/3 A.</p>
+<p>Về chọn chân: GPIO34/35 chỉ nhận input nên dùng cho analog; GPIO13/14 tránh các chân strap lúc boot; giữ UART0 cho Serial Monitor; tách bus I2C để hai task không tranh chấp. Lưu ý các con số dòng điện là ước tính vì Wokwi không mô phỏng tải thật."</p>
+</blockquote>
+<p class="handoff-label">Chuyển giao</p>
+<blockquote class="handoff">
+<p>"Phần cứng và cách bố trí là như vậy. Tiếp theo, bạn <strong>Minh</strong> sẽ trình bày cách các tín hiệu PWM được tính toán và cách nhóm làm cho đường truyền UART đáng tin cậy."</p>
+</blockquote>
+<hr />
+</section><section class="block s2"><h2 id="3-phan-2-tran-le-minh-trang-912-45-phut">3. Phần 2 — Trần Lê Minh (trang 9–12, ~4,5 phút)</h2>
+<h3 id="trang-9-pwm-12-bit-pca9685-va-freertos-60-giay">Trang 9 — PWM 12-bit PCA9685 và FreeRTOS (60 giây)</h3>
+<blockquote>
+<p>"PCA9685 có bộ đếm 12 bit, tức 4096 bước mỗi chu kỳ. Với thạch anh 25 MHz và tần số 50 Hz, hệ số chia PRE_SCALE bằng 25 MHz chia cho 4096 nhân 50, làm tròn rồi trừ 1, ra <strong>121</strong>. Mỗi bước kéo dài khoảng <strong>4,883 micro giây</strong>.</p>
+<p>Servo quạt dùng <strong>120 bước</strong>, khoảng 0,59 ms, cho góc 0° là tắt, và <strong>307 bước</strong>, khoảng 1,5 ms, cho góc 90° là bật. LED dùng bit bật/tắt hoàn toàn của PCA9685. Bếp điện có 10 mức, mức L đặt độ rộng xung bằng <strong>455 nhân L</strong>, mức 9 là bật hoàn toàn.</p>
+<p>Bên phải là hai task FreeRTOS: EndDeviceTask ở Core 1, stack 6 KB, ưu tiên 2 — cao hơn để phản hồi I/O nhanh; GatewayTask ở Core 0, stack 8 KB, chạy cùng lõi Wi-Fi/TCP-IP để xử lý MQTT, JSON và AES."</p>
+</blockquote>
+<h3 id="trang-10-uart-tin-cay-hamming74-va-crc-8-75-giay">Trang 10 — UART tin cậy: Hamming(7,4) và CRC-8 (75 giây)</h3>
+<blockquote>
+<p>"Đây là phần em phụ trách chính. Mỗi frame gồm byte bắt đầu <strong>0xAA</strong>, 7 byte dữ liệu logic — độ dài, số thứ tự SEQ, lệnh, phòng, thiết bị, giá trị và CRC-8 — rồi byte kết thúc <strong>0xBB</strong>. Mỗi byte logic được mã Hamming(7,4) thành 2 byte, nên tổng là <strong>1 + 14 + 1 = 16 byte</strong>.</p>
+<p>Cơ chế hai lớp: Hamming <strong>sửa được 1 bit</strong> sai trong mỗi nửa byte; CRC-8 đa thức 0x07 <strong>phát hiện</strong> các lỗi còn lại. Nếu CRC sai, End Device bỏ frame, không gửi ACK; Gateway chờ <strong>1 giây</strong> rồi gửi lại cùng SEQ, <strong>tối đa 3 lần gửi</strong>.</p>
+<p>Một chi tiết nhỏ: ban đầu byte kết thúc là 0x55, nhưng 0x55 trùng với một codeword Hamming hợp lệ, nên nhóm đổi sang 0xBB — nằm ngoài vùng codeword 0x00–0x7F.</p>
+<p>Bên phải là kiểm thử vét cạn trên PC: <strong>256/256</strong> byte mã hóa–giải mã đúng, <strong>3.584/3.584</strong> trường hợp lỗi 1 bit trên từng byte được sửa, <strong>98/98</strong> trên cả frame, và <strong>294/294</strong> trường hợp lỗi 2 bit bị CRC phát hiện."</p>
+</blockquote>
+<h3 id="trang-11-luong-mot-lenh-rpc-70-giay">Trang 11 — Luồng một lệnh RPC (70 giây)</h3>
+<blockquote>
+<p>"Slide này ghép mọi thứ lại, theo một lệnh bật đèn đi từ đầu đến cuối.</p>
+<p>Bước 1, Web App gọi API RPC của CoreIoT với method setDevice gồm phòng, thiết bị, giá trị. Bước 2, CoreIoT đẩy lệnh xuống Gateway qua MQTT. Bước 3, Gateway kiểm tra tham số rồi đưa vào FIFO 16 ô. Bước 4, Gateway đóng frame 16 byte gửi qua UART. Bước 5 và 6, End Device giải Hamming, kiểm CRC, rồi điều khiển PCA9685 qua I2C. Bước 7, End Device trả frame ACK. Ở giữa là cơ chế chờ ACK và gửi lại em vừa nói. Bước 8, Gateway trả kết quả và cập nhật thuộc tính lên CoreIoT. Bước 9, Web App nhận HTTP 200 và cập nhật giao diện.</p>
+<p>Khi gửi 5 lệnh cùng lúc, thời gian phản hồi đo được từ <strong>3,8 đến 7,9 giây</strong>, vì FIFO xử lý tuần tự từng lệnh và chờ ACK của lệnh trước."</p>
+</blockquote>
+<h3 id="trang-12-bao-mat-payload-bang-aes-128-cbc-55-giay">Trang 12 — Bảo mật payload bằng AES-128-CBC (55 giây)</h3>
+<blockquote>
+<p>"Dữ liệu cảm biến được mã hóa AES-128 chế độ CBC, đệm PKCS#7. Mỗi lần gửi, Gateway sinh một <strong>IV ngẫu nhiên 16 byte</strong> bằng bộ sinh số ngẫu nhiên phần cứng của ESP32, nên cùng một dữ liệu sẽ cho ra bản mã khác nhau. Gói gửi đi là Base64 của IV ghép với bản mã, nằm trong trường enc_payload.</p>
+<p>Bản mã được giải mã khớp 100% trên 4 nền tảng: C++ trên ESP32, Python, JavaScript trên Web App và C# trên Unity — hình bên phải là Web App báo AES-128 Verified.</p>
+<p>Nhóm cũng nói thẳng hạn chế: hiện 8 giá trị dạng rõ vẫn được gửi song song, vì Rule Chain của CoreIoT chưa giải mã được. Vì vậy phần này chứng minh được đường ống mã hóa đầu–cuối, còn bảo mật hoàn chỉnh nằm trong hướng phát triển."</p>
+</blockquote>
+<p class="handoff-label">Chuyển giao</p>
+<blockquote class="handoff">
+<p>"Dữ liệu đã lên tới cloud. Bạn <strong>Hưng</strong> sẽ trình bày cách CoreIoT xử lý, tự động hóa và các ứng dụng điều khiển."</p>
+</blockquote>
+<hr />
+</section><section class="block s3"><h2 id="4-phan-3-ho-khanh-hung-trang-1317-45-phut">4. Phần 3 — Hồ Khánh Hưng (trang 13–17, ~4,5 phút)</h2>
+<h3 id="trang-13-coreiot-va-5-luat-65-giay">Trang 13 — CoreIoT và 5 luật (65 giây)</h3>
+<blockquote>
+<p>"Trên CoreIoT, nhóm dựng Dashboard 6 phòng với biểu đồ cảm biến thời gian thực và bảng trạng thái <strong>23 thuộc tính</strong> của 18 thiết bị.</p>
+<p>Rule Chain có 5 luật. <strong>R1</strong>: gas vượt 60% thì phát cảnh báo và tắt bếp nếu bếp đang bật. <strong>R2</strong>: nhiệt độ phòng khách trên 30°C thì cảnh báo và bật điều hòa. <strong>R3</strong>: tủ lạnh trên 8°C thì cảnh báo. <strong>R4 và R5</strong>: có người ở WC thì bật đèn, tự tắt 30 giây sau mỗi lần nhấn.</p>
+<p>R1 và R2 có kiểm tra trạng thái hiện tại trước khi gửi lệnh, để không gửi lệnh trùng mỗi 5 giây khi giá trị vẫn vượt ngưỡng."</p>
+</blockquote>
+<h3 id="trang-14-web-app-55-giay">Trang 14 — Web App (55 giây)</h3>
+<blockquote>
+<p>"Web App điều khiển cả <strong>18 đầu ra</strong> theo 6 phòng: bật tắt thiết bị, bếp mức 0–9, điều hòa 16–30°C, lò nướng 16–250°C. Phía dưới có khung cảnh báo từ CoreIoT, nhật ký lệnh RPC và khung giải mã AES trực tiếp.</p>
+<p>Trình duyệt không gọi thẳng CoreIoT được do giới hạn CORS, nên nhóm viết một proxy nhỏ bằng Python chạy cục bộ để chuyển tiếp API. Web App cập nhật mỗi <strong>2,5 giây</strong>, không cho các chu kỳ chồng nhau, và giữ trạng thái nút trong lúc chờ lệnh RPC để giao diện không bị nhảy ngược; timeout RPC là 12 giây. Phần này sẽ xuất hiện trong video demo của Vinh."</p>
+</blockquote>
+<h3 id="trang-15-kiem-thu-tich-hop-60-giay">Trang 15 — Kiểm thử tích hợp (60 giây)</h3>
+<blockquote>
+<p>"Nhóm xây dựng <strong>10 kịch bản kiểm thử</strong> TC1 đến TC10. Hiện có <strong>8/10 kịch bản đã chạy live và có log</strong>: điều khiển đèn, setpoint điều hòa, PWM bếp, luật R2, AES, chèn lỗi bit trên UART, 5 RPC đồng thời và build ứng dụng Mobile.</p>
+<p>Với <strong>5 lệnh RPC gửi cùng lúc</strong>, cả 5 đều thành công, độ trễ từ 3,8 đến 7,9 giây, và sau <strong>17 giây</strong> theo dõi cả 5 thiết bị vẫn giữ đúng trạng thái.</p>
+<p>Hai kịch bản còn lại là R1 — gas cao tự tắt bếp — và R4/R5 — đèn WC tự tắt sau 30 giây — đã cấu hình trên CoreIoT; hai kịch bản này có trong video demo Vinh sẽ trình chiếu."</p>
+</blockquote>
+<h3 id="trang-16-ung-dung-can-ho-3d-voi-unity-6-50-giay">Trang 16 — Ứng dụng căn hộ 3D với Unity 6 (50 giây)</h3>
+<blockquote>
+<p>"Phần mở rộng là ứng dụng Mobile 3D viết bằng Unity 6, gồm 9 script runtime và 1 script Editor. Ứng dụng dựng đủ 6 phòng với 18 đối tượng: 15 đèn phát sáng, bếp 10 mức và 3 quạt quay. Người dùng xoay, phóng to, kéo bằng cảm ứng và chọn nhanh từng phòng.</p>
+<p>Khác Web App, Unity gọi HTTPS trực tiếp tới CoreIoT nên không cần proxy, và tự giải mã AES bằng C#. Nhóm đã build <strong>APK Android 20,92 MB</strong>, ARM64, Android 8 trở lên, và xuất project iOS đóng gói qua GitHub Actions."</p>
+</blockquote>
+<h3 id="trang-17-giao-dien-theo-phong-25-giay">Trang 17 — Giao diện theo phòng (25 giây)</h3>
+<blockquote>
+<p>"Đây là giao diện thực tế ở bốn khu vực: phòng khách hiển thị nhiệt độ, độ ẩm; phòng ngủ; bếp với mức gas và nhiệt độ tủ lạnh; và WC. Chạm vào thiết bị trong không gian 3D là mở bảng điều khiển của thiết bị đó."</p>
+</blockquote>
+<p class="handoff-label">Chuyển giao</p>
+<blockquote class="handoff">
+<p>"Đó là toàn bộ phần thiết kế và kết quả. Bây giờ bạn <strong>Vinh</strong> — người dựng mạch Wokwi và End Device — sẽ trình chiếu video demo hệ thống đang chạy."</p>
+</blockquote>
+<hr />
+</section><section class="block s4"><h2 id="5-phan-4-nguyen-ai-vinh-video-demo-ket-luan-4-phut">5. Phần 4 — Nguyễn Đại Vinh: VIDEO DEMO + kết luận (~4 phút)</h2>
+<h3 id="51-cach-trinh-chieu">5.1. Cách trình chiếu</h3>
+<ul>
+<li><strong>Video sử dụng:</strong> <code>demo-nhom24-vinh.mp4</code> (<strong>3 phút 04 giây</strong>, đã có sẵn tiêu đề cảnh 1/7 → 7/7, khung phóng to và chữ chú thích kỹ thuật). <em>(Không cần đọc lại các con số/thuật ngữ khó như <code>0x40/0x41</code>, <code>ACK=0x00</code>, <code>455×L</code>, <code>Web Crypto API</code> vì video đã ghi sẵn và 3 bạn trước đã trình bày; Vinh chỉ cần dẫn tự nhiên theo hình ảnh đang chạy.)</em></li>
+<li>Mở video bằng <strong>trình phát riêng</strong> (VLC hoặc Media Player), dừng sẵn ở khung hình đầu, cửa sổ đặt cạnh PDF. Chuyển cảnh: PDF trang 17 → <strong>Alt+Tab</strong> sang video toàn màn hình → hết video Alt+Tab về PDF trang 18.</li>
+<li>Phím tắt cần nhớ: <strong>Space</strong> để tạm dừng nếu nói chậm hơn video hoặc khi hội đồng muốn hỏi ngay, <strong>← / →</strong> để tua lại 5 giây.</li>
+</ul>
+<h3 id="52-loi-mo-au-truoc-khi-bam-play-10-giay">5.2. Lời mở đầu (trước khi bấm Play, ~10 giây)</h3>
+<blockquote>
+<p>"Em là Vinh, phụ trách phần mạch mô phỏng trên Wokwi. Để tránh phụ thuộc mạng khi trình chiếu, nhóm đã quay sẵn video hệ thống chạy thật, bên trái là mạch Wokwi và bên phải là Web App. Em xin vừa chiếu vừa giới thiệu nhanh từng chức năng ạ."</p>
+</blockquote>
+<h3 id="53-loi-thuyet-minh-khop-tung-canh-video">5.3. Lời thuyết minh khớp từng cảnh video (<code>demo-nhom24-vinh.mp4</code>)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Mốc video đã edit <em>(bản gốc)</em></th>
+<th>Trên màn hình đang hiện gì</th>
+<th>Lời Vinh thuyết minh khi chiếu (ngắn gọn, dễ nhớ)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>0:00–0:15</strong><br><em>(gốc 0:00–0:15)</em></td>
+<td><strong>Cảnh 1/7:</strong> Khởi động mạch, highlight ESP32, 2 board PCA9685, BME280, biến trở, nút nhấn</td>
+<td>"Đầu tiên là tổng quan mạch trên Wokwi: ở giữa là ESP32 nối với 2 mạch mở rộng để điều khiển đèn và quạt, bên dưới là cảm biến nhiệt độ, các biến trở và 2 nút nhấn cho hai nhà vệ sinh."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>0:16–0:33</strong><br><em>(gốc 0:16–0:33)</em></td>
+<td><strong>Cảnh 1/7 (tiếp):</strong> Phóng to Serial Monitor — thử lỗi 1 bit rồi lỗi 2 bit</td>
+<td>"Lúc mới bật, mạch sẽ tự kiểm tra đường truyền: nhóm cố tình tạo lỗi 1 bit thì mạch tự sửa được ngay; còn khi tạo lỗi 2 bit, mạch phát hiện gói lỗi và tự gửi lại cho đến khi thành công."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>0:34–0:48</strong><br><em>(gốc 0:34–0:41)</em></td>
+<td><strong>Cảnh 2/7:</strong> Kết nối CoreIoT, gửi trạng thái ban đầu</td>
+<td>"Kiểm tra xong, mạch kết nối lên CoreIoT, đồng bộ trạng thái ban đầu của các thiết bị và bắt đầu gửi dữ liệu định kỳ lên Web App."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>0:49–1:07</strong><br><em>(gốc 0:42–0:55)</em></td>
+<td><strong>Cảnh 3/7:</strong> Bấm bật <strong>Đèn phòng khách 1</strong>, bật <strong>Quạt phòng khách</strong></td>
+<td>"Tiếp theo em thử điều khiển trực tiếp từ Web App ở tốc độ thật. Em bật đèn phòng khách — bên mạch Wokwi đèn sáng ngay. Tiếp tục bật quạt — động cơ quạt quay sang góc 90 độ là trạng thái đang chạy."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>1:08–1:24</strong><br><em>(gốc 0:56–1:10)</em></td>
+<td><strong>Cảnh 3/7 (tiếp):</strong> Kéo <strong>Bếp điện</strong> mức 5 → mức 9</td>
+<td>"Ở phòng bếp, em kéo công suất bếp điện lên mức 5 thì đèn đỏ sáng vừa, kéo lên mức 9 thì đèn sáng hết cỡ để mô phỏng độ nóng tăng dần."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>1:25–1:55</strong><br><em>(gốc 1:11–1:40)</em></td>
+<td><strong>Cảnh 4/7:</strong> Kéo nhiệt độ lên <strong>35°C</strong> → cảnh báo + tự bật máy lạnh → mở trang Alarms CoreIoT</td>
+<td>"Bây giờ là các luật tự động. Em tăng nhiệt độ phòng khách lên 35 độ, vượt ngưỡng 30 độ. Hệ thống lập tức báo nóng trên Web App và tự bật máy lạnh phòng khách. Em mở nhanh trang CoreIoT để thấy cảnh báo cũng được ghi nhận trực tiếp trên cloud."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>1:56–2:16</strong><br><em>(gốc 1:41–2:02)</em></td>
+<td><strong>Cảnh 5/7:</strong> Bếp đang mức 5, vặn <strong>khí gas &gt; 60%</strong> (77%) → cảnh báo + tự tắt bếp</td>
+<td>"Tương tự với an toàn phòng bếp: khi bếp đang bật, em vặn cảm biến khí gas lên trên 60%. Hệ thống ngay lập tức phát cảnh báo gas cao và tự động tắt bếp về 0, đèn bếp trên mạch tắt luôn."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>2:17–2:41</strong><br><em>(gốc 2:03–2:44)</em></td>
+<td><strong>Cảnh 6/7:</strong> Nhấn nút <strong>WC 1</strong> → đèn sáng ngay → đếm nhanh 30 giây → tự tắt</td>
+<td>"Còn đây là nhà vệ sinh số 1. Khi em bấm nút mô phỏng có người vào, đèn sáng ngay lập tức. Đoạn chờ 30 giây nhóm đã tua nhanh; đúng sau 30 giây không có người nữa thì đèn tự tắt trên cả mạch và Web App."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>2:41–3:01</strong><br><em>(gốc 2:45–3:02)</em></td>
+<td><strong>Cảnh 7/7:</strong> Phóng to khung <strong>Giải mã AES</strong> trên Web App</td>
+<td>"Cuối cùng là phần bảo mật: mỗi 5 giây mạch gửi lên một chuỗi mã hóa mới, Web App tự giải mã ra đúng các chỉ số nhiệt độ, độ ẩm, gas đang đo được và báo xanh đã xác thực."</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3:02–3:04</strong></td>
+<td>Màn hình <em>"HOÀN TẤT DEMO HỆ THỐNG"</em></td>
+<td><em>(Dừng video, bấm <code>Alt+Tab</code> quay về Slide 18)</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="trang-18-ket-luan-va-huong-phat-trien-30-giay">Trang 18 — Kết luận và hướng phát triển (~30 giây)</h3>
+<p><em>Thao tác:</em> thoát video, quay lại PDF trang 18.</p>
+<blockquote>
+<p>"Qua phần demo vừa rồi, nhóm đã hoàn thiện trọn vẹn mô hình nhà thông minh từ mạch mô phỏng Wokwi, truyền dữ liệu có kiểm tra lỗi và mã hóa, kết nối lên CoreIoT chạy 5 luật tự động, cho đến điều khiển trực tiếp qua Web App và ứng dụng Mobile 3D.</p>
+<p>Trong tương lai, nhóm muốn triển khai ra mạch ESP32 và cảm biến thật; nâng cấp bảo mật toàn diện để không còn gửi kèm dữ liệu rõ; và bổ sung thêm điều khiển giọng nói, hẹn giờ cũng như đo điện năng tiêu thụ."</p>
+</blockquote>
+<h3 id="trang-19-loi-cam-on-5-giay">Trang 19 — Lời cảm ơn (~5 giây)</h3>
+<blockquote>
+<p>"Phần trình bày của nhóm 24 đến đây là kết thúc. Em xin cảm ơn thầy và các bạn đã lắng nghe, rất mong nhận được góp ý từ thầy ạ."</p>
+</blockquote>
+<hr />
+</section><section class="block "><h2 id="6-checklist-quay-video-va-trinh-chieu-vinh-chu-tri">6. Checklist quay video và trình chiếu (Vinh chủ trì)</h2>
+<h3 id="61-truoc-khi-quay">6.1. Trước khi quay</h3>
+<ul>
+<li class="task"><input type="checkbox"> <strong>Chạy thử R1 (gas → tắt bếp) và R4 (WC 30 s) trên CoreIoT</strong> trước. Hai luật này chưa có log, nên phải chạy được rồi mới quay.</li>
+<li class="task"><input type="checkbox"> Đưa mọi thiết bị về <strong>tắt</strong>, nhiệt độ ~26°C, gas = 0, bếp = 0. Acknowledge/xóa alarm cũ trên CoreIoT để alarm mới hiện rõ.</li>
+<li class="task"><input type="checkbox"> Wokwi chạy ổn định, thấy <code>MQTT_OK</code>; <code>python server.py</code> đã chạy, Web App đăng nhập và có dữ liệu.</li>
+<li class="task"><input type="checkbox"> <strong>Che thông tin nhạy cảm</strong> khi quay: token thiết bị, email/mật khẩu đăng nhập, khóa AES nếu hiện trên màn hình. Cách làm: đăng nhập trước rồi mới bấm quay, hoặc làm mờ khi dựng.</li>
+<li class="task"><input type="checkbox"> Tắt thông báo Windows, đóng tab không liên quan, ẩn bookmark bar.</li>
+</ul>
+<h3 id="62-khi-quay-va-dung">6.2. Khi quay và dựng</h3>
+<ul>
+<li class="task"><input type="checkbox"> Công cụ quay: OBS Studio hoặc Xbox Game Bar (Win + G), 1920×1080, 30 fps.</li>
+<li class="task"><input type="checkbox"> Quay <strong>từng cảnh riêng</strong> theo bảng 5.3, cảnh nào lỗi thì quay lại cảnh đó, không cần quay lại từ đầu.</li>
+<li class="task"><input type="checkbox"> Dựng bằng Clipchamp (có sẵn trên Windows 11) hoặc CapCut: cắt đoạn chờ, thêm chữ chú thích, <strong>giữ thời gian thật ở các cảnh điều khiển</strong> để hội đồng thấy độ trễ thật.</li>
+<li class="task"><input type="checkbox"> Không chèn nhạc nền. Xuất MP4 H.264, dưới 200 MB.</li>
+</ul>
+<h3 id="63-truoc-gio-bao-ve">6.3. Trước giờ bảo vệ</h3>
+<ul>
+<li class="task"><input type="checkbox"> Chép video vào <strong>laptop trình chiếu và một USB dự phòng</strong>; mở thử bằng trình phát trên đúng máy đó, kiểm tra âm lượng = 0 (video không tiếng).</li>
+<li class="task"><input type="checkbox"> Tập thuyết minh khớp mốc thời gian ít nhất 2 lần.</li>
+<li class="task"><input type="checkbox"> <strong>Giữ Wokwi và Web App chạy sẵn ở tab khác.</strong> Nếu hội đồng yêu cầu thao tác trực tiếp, Vinh bấm 1–2 lệnh (bật đèn, chỉnh bếp) để chứng minh hệ thống chạy thật.</li>
+</ul>
+<hr />
+</section><section class="block "><h2 id="7-phan-cong-tra-loi-cau-hoi">7. Phân công trả lời câu hỏi</h2>
+<p>Ai được hỏi trực tiếp thì trả lời; nếu câu hỏi thuộc mảng người khác, người đó <strong>xin phép bổ sung</strong> ngắn gọn.</p>
+<table>
+<thead>
+<tr>
+<th>Chủ đề câu hỏi</th>
+<th>Người trả lời chính</th>
+<th>Ý chính cần nói</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vì sao 2 task trên 1 ESP32 lại dùng UART thay vì queue?</td>
+<td>Quân</td>
+<td>Mô phỏng đúng mô hình 2 MCU (bản thật là 2 ESP32); kiểm thử được Hamming/CRC trên đường truyền thật</td>
+</tr>
+<tr>
+<td>Gateway, MQTT, FIFO, độ trễ 3,8–7,9 s</td>
+<td>Quân</td>
+<td>FIFO tuần tự + chờ ACK; chặng CoreIoT ↔ MQTT chiếm phần lớn</td>
+</tr>
+<tr>
+<td>Hamming 2 bit sai thì sao? CRC bắt được gì? Hiệu suất 50% có đáng không?</td>
+<td>Minh</td>
+<td>Hamming sửa nhầm khi 2 bit cùng nibble → CRC-8 phát hiện → retry; đổi băng thông lấy độ tin cậy, frame chỉ 16 byte ở 115200 bps nên không đáng kể</td>
+</tr>
+<tr>
+<td>Gửi cả bản rõ thì AES để làm gì? IV có thật ngẫu nhiên? CBC có xác thực không?</td>
+<td>Minh</td>
+<td>Đã nêu là hạn chế; <code>esp_random()</code> là TRNG phần cứng khi bật Wi-Fi; CBC không xác thực → hướng AES-GCM</td>
+</tr>
+<tr>
+<td>PRE_SCALE 121, servo 586 µs, ưu tiên task</td>
+<td>Minh</td>
+<td>Công thức trên slide 9; SG90 nhận 0,5–2,5 ms; End Device ưu tiên cao để phản hồi I/O</td>
+</tr>
+<tr>
+<td>Rule Chain, chống gửi lệnh lặp, 23 thuộc tính</td>
+<td>Hưng</td>
+<td>R1/R2 đọc trạng thái trước RPC; R4/R5 dùng node delay 30 s</td>
+</tr>
+<tr>
+<td>Proxy CORS, polling, Unity, APK</td>
+<td>Hưng</td>
+<td>Proxy Python chuyển tiếp <code>/api/*</code>; Unity dùng HTTPS trực tiếp nên không cần proxy</td>
+</tr>
+<tr>
+<td>Custom Chip, PCA9685, sơ đồ chân, nguồn, mạch thật</td>
+<td>Vinh</td>
+<td>Viết chip bằng Wokwi Chip API (C); tách I2C; LED 3,3 V, servo 5 V riêng; MQ-2 cần chia áp 10k/20k</td>
+</tr>
+<tr>
+<td>Vì sao chỉ 8/10 test có log?</td>
+<td>Hưng (Vinh bổ sung)</td>
+<td>TC4, TC6 đã quay trong video demo; sẽ bổ sung log/ảnh vào báo cáo</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</section><section class="block "><h2 id="8-meo-trinh-bay-chung">8. Mẹo trình bày chung</h2>
+<ul>
+<li>Nói với hội đồng, không đọc slide quay lưng lại; chỉ dùng chuột/laser vào đúng chỗ đang nói.</li>
+<li>Mỗi slide một ý chính — nếu bị hụt giờ, bỏ bớt trang 4, 6 và 17 (chỉ cần một câu).</li>
+<li>Tổng thời gian tập: chạy thử <strong>ít nhất 2 lần cả nhóm</strong>, bấm giờ từng phần; mục tiêu tổng ≤ 20 phút.</li>
+<li>Khi không chắc câu trả lời: <em>"Câu này em xin ghi nhận, nhóm sẽ kiểm tra lại và bổ sung trong báo cáo"</em> — tốt hơn trả lời sai.</li>
+</ul></section>
+</main>
+</div>
+<script>
+// Lưu trạng thái checklist trong trình duyệt
+(function(){
+  const key='nhom24-checks';
+  const boxes=[...document.querySelectorAll('li.task input')];
+  let saved={}; try{ saved=JSON.parse(localStorage.getItem(key)||'{}'); }catch(e){}
+  boxes.forEach((b,i)=>{ if(saved[i]) b.checked=true;
+    b.addEventListener('change',()=>{ saved[i]=b.checked; localStorage.setItem(key,JSON.stringify(saved)); }); });
+})();
+</script>
+</body>
+</html>

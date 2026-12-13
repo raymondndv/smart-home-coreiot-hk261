@@ -1,0 +1,21 @@
+\babel@toc {vietnamese}{}\relax 
+\babel@toc {vietnamese}{}\relax 
+\addvspace {10pt}
+\addvspace {10pt}
+\addvspace {10pt}
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Kiến trúc ba tầng của hệ thống}}{10}{figure.caption.11}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Mạch mô phỏng trên Wokwi và Serial Monitor khi hệ thống chạy}}{12}{figure.caption.12}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Sơ đồ khối phần cứng: miền nguồn, bus và phân chia hai lõi}}{13}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Bố trí 6 phòng, thiết bị và kênh điều khiển trên mặt bằng căn hộ}}{15}{figure.caption.16}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Frame UART: 1 + 14 + 1 = 16 byte trên đường truyền}}{17}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Trình tự xử lý một lệnh RPC từ ứng dụng tới thiết bị}}{18}{figure.caption.19}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Web App giải mã \texttt {enc\_payload}: hiển thị IV và JSON gốc}}{19}{figure.caption.20}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Dashboard CoreIoT: biểu đồ cảm biến (trái), trạng thái thiết bị và cảnh báo (phải)}}{20}{figure.caption.21}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Giao diện Web App điều khiển 6 phòng}}{21}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Giao diện ứng dụng Mobile 3D theo từng phòng (màn hình ngang 1920$\times $1080)}}{22}{figure.caption.24}%
+\addvspace {10pt}
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Telemetry mới nhất trên CoreIoT, gồm trường \texttt {enc\_payload}}}{26}{figure.caption.26}%
+\addvspace {10pt}
+\addvspace {10pt}
+\addvspace {10pt}
+\addvspace {10pt}

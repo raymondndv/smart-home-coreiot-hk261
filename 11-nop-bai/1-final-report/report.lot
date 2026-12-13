@@ -1,0 +1,30 @@
+\babel@toc {vietnamese}{}\relax 
+\babel@toc {vietnamese}{}\relax 
+\addvspace {10pt}
+\contentsline {table}{\numberline {1.1}{\ignorespaces Thuật ngữ và từ viết tắt dùng trong báo cáo}}{3}{table.caption.7}%
+\addvspace {10pt}
+\contentsline {table}{\numberline {2.1}{\ignorespaces Yêu cầu chức năng}}{7}{table.caption.8}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Mã phòng (ROOM) và mã thiết bị (DEV)}}{8}{table.caption.9}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Thông số thời gian, timeout và gửi lại}}{9}{table.caption.10}%
+\addvspace {10pt}
+\contentsline {table}{\numberline {3.1}{\ignorespaces Phân bổ chân ESP32 và lý do lựa chọn}}{12}{table.caption.13}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Ánh xạ thiết bị và kênh PCA9685 (rút gọn; bảng đầy đủ ở Phụ lục~\ref {app:design})}}{14}{table.caption.15}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Các module firmware}}{15}{table.caption.17}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Năm luật tự động trên CoreIoT}}{20}{table.caption.22}%
+\addvspace {10pt}
+\contentsline {table}{\numberline {4.1}{\ignorespaces Kết quả unit test thư viện frame và AES trên PC}}{24}{table.caption.25}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Kết quả 10 kịch bản kiểm thử tích hợp}}{24}{table.4.2}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Đối chiếu yêu cầu chức năng}}{26}{table.caption.27}%
+\addvspace {10pt}
+\contentsline {table}{\numberline {5.1}{\ignorespaces Phân công nhiệm vụ}}{30}{table.caption.28}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Ma trận trách nhiệm theo sản phẩm (C: chính, H: hỗ trợ)}}{30}{table.caption.29}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Tiến độ theo tuần}}{31}{table.caption.30}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Tóm tắt các buổi họp nhóm}}{31}{table.caption.31}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Danh mục sản phẩm nộp}}{32}{table.caption.32}%
+\addvspace {10pt}
+\contentsline {table}{\numberline {A.1}{\ignorespaces Ánh xạ kênh PCA9685, thiết bị và thuộc tính}}{35}{table.A.1}%
+\contentsline {table}{\numberline {A.2}{\ignorespaces 7 đầu vào cảm biến}}{36}{table.caption.35}%
+\contentsline {table}{\numberline {A.3}{\ignorespaces Lịch sử thay đổi contract}}{37}{table.caption.36}%
+\addvspace {10pt}
+\contentsline {table}{\numberline {B.1}{\ignorespaces Thao tác và kết quả mong đợi của TC1--TC10}}{38}{table.B.1}%
+\addvspace {10pt}

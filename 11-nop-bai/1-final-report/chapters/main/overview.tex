@@ -1,0 +1,69 @@
+\chapter{Giới thiệu đề tài}
+\label{chap:intro}
+
+\section{Bối cảnh}
+Nhà thông minh là một trong những ứng dụng IoT phổ biến nhất: cảm biến đo môi trường trong nhà, vi điều khiển điều khiển thiết bị điện, còn nền tảng đám mây lưu dữ liệu, hiển thị và cho phép người dùng điều khiển từ xa.
+Một hệ thống như vậy đi qua nhiều lớp kỹ thuật mà môn Hệ thống nhúng quan tâm: giao tiếp ngoại vi (I2C, ADC, 1-Wire, ngắt GPIO), hệ điều hành thời gian thực, truyền thông nối tiếp tin cậy giữa các vi điều khiển, bảo mật dữ liệu và kết nối lên server qua MQTT.
+
+Đề tài yêu cầu nhóm xây dựng trọn vẹn chuỗi này cho một căn hộ, từ cảm biến đến ứng dụng của người dùng, trên nền tảng CoreIoT của trường.
+Vì không có phần cứng thật cho 18 thiết bị gia dụng, nhóm mô phỏng toàn bộ phần cứng trên Wokwi\cite{wokwi}, còn server CoreIoT là hệ thống thật đang chạy tại \texttt{app.coreiot.io}.
+
+\section{Mục tiêu}
+Đề tài đặt ra bốn mục tiêu kỹ thuật:
+\begin{enumerate}
+  \item Gateway ESP32: kết nối Wi-Fi và MQTT tới CoreIoT, đọc cảm biến phòng khách, nhận lệnh RPC, chuyển lệnh xuống thiết bị đầu cuối qua UART có đóng frame và mã sửa lỗi, mã hóa dữ liệu gửi lên bằng AES-128.
+  \item Thiết bị đầu cuối (End Device): đọc cảm biến analog, 1-Wire, nút nhấn và điều khiển 18 đầu ra qua hai mạch PWM PCA9685.
+  \item Server CoreIoT: lưu telemetry và thuộc tính, hiển thị dashboard 6 phòng, chạy luật cảnh báo và tự động hóa, chuyển lệnh điều khiển qua RPC.
+  \item Ứng dụng người dùng: Web App đăng nhập bằng tài khoản CoreIoT để giám sát và điều khiển; ngoài yêu cầu, nhóm làm thêm ứng dụng di động 3D bằng Unity 6.
+\end{enumerate}
+
+\section{Phạm vi và giới hạn}
+\begin{itemize}
+  \item Mô phỏng: Gateway và End Device chạy trên cùng một ESP32 trong Wokwi, mỗi phần là một tác vụ FreeRTOS riêng. Hai tác vụ không dùng chung biến mà chỉ nói chuyện qua dây UART nối chéo, nên logic frame, mã sửa lỗi, ACK và timeout giống như khi tách ra hai vi điều khiển.
+  \item Thiết bị gia dụng: TV, máy lạnh, quạt, đèn, bếp điện, lò nướng, tủ lạnh không có mô hình trong Wokwi nên được thay bằng LED (bật/tắt hoặc PWM) và servo (quạt). Trạng thái thật được lưu thành thuộc tính trên CoreIoT sau khi End Device xác nhận đã thực thi.
+  \item Cảm biến: khí gas và độ sáng được giả lập bằng biến trở; cảm biến hiện diện ở WC giả lập bằng nút nhấn. BME280 và PCA9685 không có sẵn trong Wokwi nên nhóm tự viết Custom Chip bằng C.
+  \item Không bao gồm: phần cứng thật, OTA, UART dùng DMA, MQTT qua TLS. Các mục này được đưa vào hướng phát triển (mục~\ref{sec:future}).
+\end{itemize}
+
+\section{Định nghĩa thuật ngữ}
+\begin{table}[H]
+  \centering
+  \caption{Thuật ngữ và từ viết tắt dùng trong báo cáo}
+  \label{tab:terms}
+  \small
+  \begin{tabularx}{\linewidth}{|p{3.0cm}|L|}
+    \hline
+    Thuật ngữ & Ý nghĩa \\ \hline
+    Gateway & Tác vụ FreeRTOS chạy trên Core~0, giữ kết nối Wi-Fi/MQTT với CoreIoT và điều phối lệnh. \\ \hline
+    End Device & Tác vụ FreeRTOS chạy trên Core~1, đọc cảm biến và điều khiển PCA9685. \\ \hline
+    Telemetry & Dữ liệu cảm biến gửi định kỳ lên CoreIoT (topic \texttt{v1/devices/me/telemetry}). \\ \hline
+    Attribute & Thuộc tính trạng thái thiết bị (bật/tắt, nhiệt độ cài đặt) lưu trên CoreIoT. \\ \hline
+    RPC & Remote Procedure Call: lệnh từ server xuống thiết bị. Đề tài dùng một RPC duy nhất là \texttt{setDevice}. \\ \hline
+    Rule Chain & Chuỗi luật xử lý dữ liệu trên CoreIoT (dựa trên ThingsBoard\cite{thingsboard}). \\ \hline
+    Frame & Gói tin UART cố định 16 byte giữa Gateway và End Device. \\ \hline
+    Hamming(7,4) & Mã sửa lỗi mã hóa 4 bit dữ liệu thành 7 bit, sửa được 1 bit sai\cite{hamming1950}. \\ \hline
+    CRC-8 & Mã kiểm tra dư vòng 8 bit, đa thức \texttt{0x07}, dùng để phát hiện lỗi nhiều bit. \\ \hline
+    SEQ & Số thứ tự lệnh (0--255) dùng để ghép lệnh với ACK. \\ \hline
+    AES-128-CBC & Mã khối AES khóa 128 bit\cite{fips197}, chế độ Cipher Block Chaining\cite{sp80038a}. \\ \hline
+    IV & Initialization Vector, 16 byte ngẫu nhiên cho mỗi lần mã hóa. \\ \hline
+    PCA9685 & IC tạo 16 kênh PWM 12 bit, điều khiển qua I2C\cite{pca9685}. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Các giải pháp liên quan}
+Các hệ sinh thái nhà thông minh thương mại (Google Home, Apple Home, Home Assistant) thường dùng một hub trung tâm nói chuyện với thiết bị qua Zigbee, Z-Wave hoặc Wi-Fi, và đẩy dữ liệu lên đám mây.
+Ở góc độ học thuật, mô hình phổ biến là gateway -- node: node đơn giản, rẻ, nói chuyện với gateway qua một kênh cục bộ; gateway giữ kết nối Internet.
+ThingsBoard\cite{thingsboard} -- nền của CoreIoT -- cung cấp sẵn quản lý thiết bị, telemetry, thuộc tính, RPC, dashboard và Rule Engine, nên phần việc chính của nhóm nằm ở firmware, giao thức và ứng dụng.
+
+Về truyền thông nối tiếp, UART thô không có cơ chế phát hiện lỗi ngoài bit chẵn lẻ.
+Các giao thức công nghiệp như Modbus RTU thêm CRC-16 để phát hiện lỗi rồi yêu cầu gửi lại.
+Đề tài đi xa hơn một bước: dùng Hamming(7,4) để tự sửa lỗi 1 bit ngay tại bên nhận, đồng thời giữ CRC-8 để phát hiện các lỗi nặng hơn, sau đó mới cần gửi lại.
+
+\section{Cấu trúc báo cáo}
+\begin{itemize}
+  \item Chương~\ref{chap:method} trình bày cơ sở lý thuyết, yêu cầu và đặc tả (contract) mà cả nhóm thống nhất.
+  \item Chương~\ref{chap:design} trình bày thiết kế phần cứng, firmware, giao thức, bảo mật, CoreIoT và các ứng dụng.
+  \item Chương~\ref{chap:eval} trình bày kết quả kiểm thử, đánh giá, kết luận và hướng phát triển.
+  \item Chương~\ref{chap:team} trình bày cách tổ chức nhóm: phân công nhiệm vụ, tiến độ, tóm tắt các buổi họp, link video và sản phẩm nộp.
+  \item Phụ lục gồm bảng ánh xạ thiết bị chi tiết, log kiểm thử và biên bản họp nhóm đầy đủ.
+\end{itemize}

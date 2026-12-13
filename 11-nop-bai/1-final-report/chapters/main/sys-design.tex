@@ -1,0 +1,393 @@
+\chapter{Thiết kế và hiện thực hệ thống}
+\label{chap:design}
+
+\section{Kiến trúc tổng thể}
+Hệ thống gồm ba tầng (Hình~\ref{fig:arch}):
+\begin{enumerate}
+  \item Tầng thiết bị -- một ESP32 trên Wokwi chạy hai tác vụ FreeRTOS. End Device nối với cảm biến và 2 PCA9685; Gateway nối với BME280 và Wi-Fi.
+  \item Tầng đám mây -- CoreIoT nhận telemetry/thuộc tính qua MQTT, chạy Rule Chain, phục vụ dashboard và REST API.
+  \item Tầng ứng dụng -- Web App (qua proxy Python cục bộ) và Mobile App Unity gọi REST API của CoreIoT.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw=BKBlue,fill=PaleBlue,rounded corners=3pt,align=center,font=\footnotesize,minimum height=1.0cm,text width=2.6cm},
+      tbox/.style={draw=BKTeal,fill=PaleTeal,rounded corners=3pt,align=center,font=\footnotesize,minimum height=1.0cm,text width=2.6cm},
+      arr/.style={-{Stealth[length=5pt]},line width=0.8pt,draw=BKBlue},
+      lab/.style={font=\scriptsize,align=center}
+    ]
+    \node[box] (sens) at (0,0) {Cảm biến\\\scriptsize 3 biến trở, DS18B20, 2 nút};
+    \node[tbox] (ed) at (0,-2.4) {End Device task\\\scriptsize Core 1, ưu tiên 2};
+    \node[box] (pca) at (0,-4.8) {2 × PCA9685\\\scriptsize 15 LED + 3 servo};
+    \node[tbox] (gw) at (5.6,-2.4) {Gateway task\\\scriptsize Core 0, ưu tiên 1};
+    \node[box] (bme) at (5.6,0) {BME280\\\scriptsize I2C0, 0x76};
+    \node[box,minimum height=2.2cm] (core) at (10.8,-2.4) {CoreIoT\\\scriptsize telemetry, 23 thuộc tính, RPC setDevice, dashboard, Rule Chain R1--R5};
+    \node[tbox] (web) at (10.8,0.3) {Web App\\\scriptsize proxy cục bộ :8080};
+    \node[tbox] (mob) at (10.8,-5.1) {Mobile 3D\\\scriptsize Unity 6};
+    \draw[arr] (sens) -- node[lab,right]{ADC1, 1-Wire,\\ngắt GPIO} (ed);
+    \draw[arr] (ed) -- node[lab,right]{I2C1, PWM} (pca);
+    \draw[arr] (bme) -- node[lab,right]{I2C0} (gw);
+    \draw[arr,<->] (ed) -- node[lab,above]{UART 16 B} node[lab,below]{Hamming, CRC-8} (gw);
+    \draw[arr] ([yshift=3mm]gw.east) -- node[lab,above]{MQTT telemetry\\+ enc\_payload} ([yshift=3mm]core.west);
+    \draw[arr] ([yshift=-3mm]core.west) -- node[lab,below]{RPC request} ([yshift=-3mm]gw.east);
+    \draw[arr,<->] (web) -- node[lab,right]{REST} (core);
+    \draw[arr,<->] (mob) -- node[lab,right]{HTTPS} (core);
+    \begin{scope}[on background layer]
+      \node[draw=black!40,dashed,rounded corners=6pt,inner sep=7pt,fit=(sens)(pca)(gw)(bme),label={[font=\footnotesize]above:ESP32 trên Wokwi}] {};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Kiến trúc ba tầng của hệ thống}
+  \label{fig:arch}
+\end{figure}
+
+Hai luồng dữ liệu chính:
+\begin{itemize}
+  \item Luồng báo cáo: End Device đọc cảm biến mỗi 5 giây (nút WC gửi ngay khi nhấn) $\rightarrow$ frame CMD \texttt{0x01} qua UART $\rightarrow$ Gateway giải mã, đọc thêm BME280, tạo JSON và \texttt{enc\_payload} $\rightarrow$ publish lên CoreIoT $\rightarrow$ dashboard, Rule Chain và ứng dụng cập nhật.
+  \item Luồng điều khiển: người dùng bấm công tắc $\rightarrow$ RPC \texttt{setDevice} $\rightarrow$ Gateway kiểm tra và xếp vào hàng đợi $\rightarrow$ frame CMD \texttt{0x02} $\rightarrow$ End Device thực thi trên PCA9685 và trả ACK CMD \texttt{0x03} $\rightarrow$ Gateway cập nhật thuộc tính và trả kết quả RPC.
+\end{itemize}
+Điểm quan trọng: thuộc tính trạng thái chỉ được Gateway cập nhật sau khi nhận ACK thành công, nên giao diện luôn phản ánh trạng thái thật của phần cứng.
+
+\section{Thiết kế phần cứng}
+
+\subsection{Sơ đồ mô phỏng trên Wokwi}
+Mạch mô phỏng có 29 linh kiện và 71 dây nối (Hình~\ref{fig:wokwi}).
+Do Wokwi không có sẵn PCA9685 và BME280, nhóm tự viết hai Custom Chip bằng C theo API của Wokwi:
+\begin{itemize}
+  \item \texttt{pca9685.chip.c}: slave I2C với địa chỉ cấu hình được (\texttt{0x40}/\texttt{0x41}), giải mã các thanh ghi \texttt{MODE1}, \texttt{PRE\_SCALE}, \texttt{LEDn\_ON/OFF}. Một timer chủ 20\,ms kích hoạt 16 timer one-shot để xuất xung từng kênh, tương thích thư viện \texttt{Adafruit\_PWMServoDriver}.
+  \item \texttt{bme280.chip.c}: slave I2C \texttt{0x76}, Chip ID \texttt{0x60}, nạp bảng hệ số hiệu chuẩn Bosch và tính ngược giá trị ADC thô từ hai thanh trượt nhiệt độ ($-10$..$60$\,°C) và độ ẩm (0..100\,\%), để thư viện \texttt{Adafruit\_BME280}\cite{bme280} đọc ra đúng giá trị.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{graphics/01-wokwi-simulation.png}
+  \caption{Mạch mô phỏng trên Wokwi và Serial Monitor khi hệ thống chạy}
+  \label{fig:wokwi}
+\end{figure}
+
+\subsection{Phân bổ chân ESP32}
+\begin{table}[H]
+  \centering
+  \caption{Phân bổ chân ESP32 và lý do lựa chọn}
+  \label{tab:pins}
+  \small
+  \begin{tabularx}{\linewidth}{|p{1.6cm}|p{3.4cm}|p{3.2cm}|L|}
+    \hline
+    Bus & Chân & Thiết bị & Lý do \\ \hline
+    I2C0 & GPIO21 SDA, GPIO22 SCL & BME280 (\texttt{0x76}) & Bus riêng của Gateway (Core 0). \\ \hline
+    I2C1 & GPIO18 SDA, GPIO19 SCL & PCA9685 \texttt{0x40}, \texttt{0x41} & Bus riêng của End Device (Core 1); hai lõi không tranh chấp bus nên không cần mutex. \\ \hline
+    UART & GPIO25$\rightarrow$16, GPIO17$\rightarrow$26 & Gateway $\leftrightarrow$ End Device & UART1/UART2 nối chéo; giữ UART0 cho Serial Monitor. \\ \hline
+    ADC1 & GPIO34, 35, 32 & Gas, lux ngủ 1, lux ngủ 2 & ADC2 bị khóa khi bật Wi-Fi; GPIO34/35 là chân chỉ-vào, hợp với analog. \\ \hline
+    1-Wire & GPIO4 + kéo lên 4,7\,k$\Omega$ & DS18B20\cite{ds18b20} & Bus open-drain cần điện trở kéo lên. \\ \hline
+    GPIO & GPIO13, 14 (\texttt{INPUT\_PULLUP}) & Nút WC1, WC2 & Tránh chân strapping và chân Flash; ngắt cạnh xuống. \\ \hline
+  \end{tabularx}
+\end{table}
+
+Hai PCA9685 cùng nằm trên I2C1, phân biệt bằng chân địa chỉ: board A nối A5..A0 xuống GND (\texttt{0x40}), board B kéo A0 lên VCC (\texttt{0x41}).
+Board A dùng hết 16 kênh cho phòng khách, hai phòng ngủ và bếp; board B dùng CH0--CH1 cho hai đèn WC và còn 14 kênh để mở rộng.
+
+\subsection{Phân miền nguồn}
+Wokwi cấp nguồn lý tưởng, nhưng nhóm vẫn thiết kế nguồn như mạch thật (Hình~\ref{fig:hw}):
+\begin{itemize}
+  \item Miền 3,3\,V (logic): ESP32, BME280, DS18B20, biến trở (0--3,3\,V để không vượt ngưỡng ADC), nút nhấn và chân VCC logic của PCA9685.
+  \item Miền 5\,V (tải): cấp riêng vào chân V+ của PCA9685 cho 3 servo; dòng khởi động ước tính tới $3 \times 500\,\mathrm{mA} = 1{,}5\,\mathrm{A}$. Nếu lấy chung nguồn USB của ESP32, sụt áp có thể gây brownout reset. Khuyến nghị nguồn 5\,V/3\,A, hai miền chung GND.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{graphics/10-esp32-hardware-block-schematic.png}
+  \caption{Sơ đồ khối phần cứng: miền nguồn, bus và phân chia hai lõi}
+  \label{fig:hw}
+\end{figure}
+
+\subsection{Tính toán PWM}
+Theo~(\ref{eq:prescale}), board A cố định 50\,Hz (\texttt{PRE\_SCALE} = 121, 4,883\,$\mu$s/tick):
+\begin{itemize}
+  \item Servo quạt (CH2, CH6, CH10): tắt $=$ 120 tick $\approx 586\,\mu$s (0°), bật $=$ 307 tick $\approx 1{,}50$\,ms (90°).
+  \item LED bật/tắt: dùng bit full-ON/full-OFF của PCA9685.
+  \item Bếp điện (CH13) mức $L \in \{0,\dots,9\}$: duty $= 455 \cdot L$ tick; mức 9 đạt 4095/4095.
+\end{itemize}
+
+\subsection{Ánh xạ thiết bị thật sang linh kiện mô phỏng}
+\begin{table}[H]
+  \centering
+  \caption{Ánh xạ thiết bị và kênh PCA9685 (rút gọn; bảng đầy đủ ở Phụ lục~\ref{app:design})}
+  \label{tab:mapping-short}
+  \small
+  \begin{tabularx}{\linewidth}{|l|L|l|L|}
+    \hline
+    Phòng & Thiết bị thật $\rightarrow$ linh kiện & Kênh / chân & Thuộc tính \\ \hline
+    Khách (0) & TV, AC $\rightarrow$ LED; quạt $\rightarrow$ servo; 2 đèn $\rightarrow$ 2 LED & A: CH0--CH4 & \texttt{living\_*} \\ \hline
+              & Nhiệt độ, độ ẩm $\rightarrow$ BME280 & I2C0 & \texttt{living\_temp/hum} \\ \hline
+    Ngủ 1 (1) & AC, quạt, TV, đèn; lux $\rightarrow$ biến trở & A: CH5--CH8; GPIO35 & \texttt{bed1\_*} \\ \hline
+    Ngủ 2 (2) & AC, quạt, TV, đèn; lux $\rightarrow$ biến trở & A: CH9--CH12; GPIO32 & \texttt{bed2\_*} \\ \hline
+    Bếp (3) & Bếp $\rightarrow$ LED đỏ PWM; lò $\rightarrow$ LED cam; tủ lạnh $\rightarrow$ LED + DS18B20; gas $\rightarrow$ biến trở & A: CH13--CH15; GPIO4, 34 & \texttt{kitchen\_*}, \texttt{fridge\_temp} \\ \hline
+    WC 1 (4) & Đèn $\rightarrow$ LED; hiện diện $\rightarrow$ nút & B: CH0; GPIO13 & \texttt{wc1\_light/motion} \\ \hline
+    WC 2 (5) & Đèn $\rightarrow$ LED; hiện diện $\rightarrow$ nút & B: CH1; GPIO14 & \texttt{wc2\_light/motion} \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{graphics/09-smarthome-3d-setup-annotated.png}
+  \caption{Bố trí 6 phòng, thiết bị và kênh điều khiển trên mặt bằng căn hộ}
+  \label{fig:layout}
+\end{figure}
+
+\section{Thiết kế firmware}
+
+\subsection{Tổ chức mã nguồn}
+Firmware được tách module để bốn người làm song song mà không ghi đè lên nhau:
+\begin{table}[H]
+  \centering
+  \caption{Các module firmware}
+  \label{tab:modules}
+  \small
+  \begin{tabularx}{\linewidth}{|>{\ttfamily}p{4.2cm}|L|}
+    \hline
+    File & Nội dung \\ \hline
+    sketch.ino & Khởi tạo Serial, gọi hàm init của hai phần và tạo hai tác vụ FreeRTOS. \\ \hline
+    config.h & Hằng số chân, mã phòng/thiết bị, thông số PWM, timeout (theo contract). \\ \hline
+    gateway.h/.cpp & Wi-Fi, MQTT, BME280, hàng đợi RPC, ACK/retry, AES, telemetry, thuộc tính. \\ \hline
+    end\_device.h/.cpp & PCA9685, ADC, DS18B20, ngắt nút WC, xử lý frame lệnh và trả ACK. \\ \hline
+    frame\_ecc.h/.cpp & Hamming(7,4), CRC-8, đóng/tách frame 16 byte, parser dạng luồng. \\ \hline
+    crypto\_aes.h/.cpp & AES-128 (FIPS-197), CBC, PKCS\#7, Base64. \\ \hline
+    *.chip.c/.json & Hai Custom Chip PCA9685 và BME280 cho Wokwi. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Hai tác vụ FreeRTOS}
+\begin{lstlisting}[language=C++,caption={Tạo hai tác vụ trong sketch.ino},label={lst:tasks}]
+xTaskCreatePinnedToCore(end_device_task, "EndDeviceTask",
+                        6144, NULL, 2, NULL, 1);   // Core 1, uu tien 2
+xTaskCreatePinnedToCore(gateway_task,    "GatewayTask",
+                        8192, NULL, 1, NULL, 0);   // Core 0, uu tien 1
+\end{lstlisting}
+
+\begin{itemize}
+  \item EndDeviceTask (Core 1, stack 6\,KB, ưu tiên 2): phải trả ACK trong 1 giây và phản hồi nút nhấn ngay, nên được ưu tiên cao hơn và tách khỏi lõi chạy Wi-Fi.
+  \item GatewayTask (Core 0, stack 8\,KB, ưu tiên 1): chạy cùng lõi với Wi-Fi/TCP-IP; stack lớn hơn vì dùng bộ đệm JSON, MQTT (buffer 1024 byte) và AES.
+\end{itemize}
+
+\subsection{End Device}
+Vòng lặp của End Device làm ba việc:
+\begin{enumerate}
+  \item Đọc UART2 từng byte và đưa vào \texttt{FrameParser}. Khi có frame CMD \texttt{0x02} hợp lệ, gọi \texttt{applyDevice(room, dev, value)} để đặt kênh PCA9685 (hoặc lưu nhiệt độ cài đặt với DEV 10/11), rồi trả ACK cùng SEQ với mã \texttt{0x00} (thành công), \texttt{0x01} (thiết bị không hỗ trợ) hoặc \texttt{0x02} (giá trị không hợp lệ).
+  \item Mỗi 5 giây đọc 3 biến trở (quy đổi 0--100\,\%) và DS18B20 (gửi $\operatorname{round}(T + 50)$), gửi các frame CMD \texttt{0x01}.
+  \item Nút WC dùng ngắt cạnh xuống, chống dội và chốt cờ; khi cờ bật, End Device gửi ngay frame hiện diện (DEV \texttt{0x14}, VALUE 1) để không bỏ lỡ lần nhấn ngắn giữa hai chu kỳ 5 giây.
+\end{enumerate}
+
+\subsection{Gateway và hàng đợi RPC}
+Khi nhận RPC, Gateway kiểm tra hợp lệ theo từng phòng (ví dụ phòng ngủ không có DEV 5, AC chỉ nhận 16--30\,°C).
+Lệnh hợp lệ được đưa vào hàng đợi vòng FIFO 16 ô; nếu đầy, Gateway trả ngay \texttt{\{"ok":false,"error":"queue\_full"\}}.
+Vòng lặp chính lấy lần lượt từng lệnh, gửi qua UART và chờ ACK.
+
+Hàng đợi này là kết quả sửa một lỗi phát hiện khi kiểm thử: phiên bản đầu chỉ có một ô chứa lệnh, nên khi người dùng bấm nhanh nhiều công tắc, lệnh sau ghi đè lệnh trước; đồng thời Gateway gửi lại toàn bộ thuộc tính mặc định mỗi lần MQTT kết nối lại, khiến công tắc ``tự quay về'' sau khoảng 10 giây.
+Nhóm sửa bằng ba thay đổi: hàng đợi 16 ô, \texttt{keepAlive} 30 giây, và cờ \texttt{initialAttrsPublished} để bộ 23 thuộc tính mặc định chỉ gửi một lần lúc khởi động.
+Kiểm thử TC9 (mục~\ref{sec:integration}) xác nhận lỗi không còn.
+
+\section{Giao thức UART tin cậy}
+
+\subsection{Cấu trúc frame}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      f/.style={draw=BKBlue,minimum height=0.9cm,align=center,font=\small},
+      e/.style={f,fill=PaleBlue},
+      d/.style={f,fill=PaleTeal}]
+    \node[e,minimum width=1.4cm] (sof) at (0,0) {SOF\\\texttt{0xAA}};
+    \node[d,minimum width=1.2cm,right=0pt of sof] (len) {LEN\\\texttt{0x05}};
+    \node[d,minimum width=1.2cm,right=0pt of len] (seq) {SEQ};
+    \node[d,minimum width=1.2cm,right=0pt of seq] (cmd) {CMD};
+    \node[d,minimum width=1.2cm,right=0pt of cmd] (room) {ROOM};
+    \node[d,minimum width=1.2cm,right=0pt of room] (dev) {DEV};
+    \node[d,minimum width=1.3cm,right=0pt of dev] (val) {VALUE};
+    \node[d,minimum width=1.3cm,right=0pt of val] (crc) {CRC-8};
+    \node[e,minimum width=1.4cm,right=0pt of crc] (eof) {EOF\\\texttt{0xBB}};
+    \draw[decorate,decoration={brace,amplitude=5pt,mirror},line width=0.7pt] ([yshift=-2pt]len.south west) -- node[below=6pt,font=\small]{7 byte, mỗi byte $\rightarrow$ 2 byte Hamming(7,4) $=$ 14 byte} ([yshift=-2pt]crc.south east);
+    \draw[decorate,decoration={brace,amplitude=5pt},line width=0.7pt] ([yshift=2pt]len.north west) -- node[above=6pt,font=\small]{phạm vi CRC-8 (6 byte)} ([yshift=2pt]val.north east);
+  \end{tikzpicture}
+  \caption{Frame UART: 1 + 14 + 1 = 16 byte trên đường truyền}
+  \label{fig:frame}
+\end{figure}
+
+\begin{itemize}
+  \item CMD: \texttt{0x01} báo cảm biến (End Device $\rightarrow$ Gateway), \texttt{0x02} lệnh điều khiển (Gateway $\rightarrow$ End Device), \texttt{0x03} ACK.
+  \item SEQ (0--255): Gateway tăng sau mỗi lệnh; ACK phải khớp SEQ, ROOM và DEV mới được chấp nhận, nên ACK muộn của lần gửi trước không bị nhầm thành ACK của lệnh mới.
+  \item CRC-8 tính trên LEN..VALUE, rồi cũng được mã hóa Hamming như các byte khác.
+\end{itemize}
+
+\subsection{Hai thay đổi so với bản đặc tả ban đầu}
+Bản contract v0.1 dùng frame 14 byte với \texttt{EOF = 0x55} và không có SEQ.
+Khi chạy unit test, nhóm phát hiện frame lệnh \texttt{(SEQ=42, CMD=0x02, ROOM=1, DEV=10, VALUE=25)} được mã hóa thành
+\begin{center}
+  \texttt{AA 00 2D 19 52 00 19 00 07 00 52 07 4C 55 78 BB}
+\end{center}
+-- byte thứ 14 là \texttt{0x55}, một codeword Hamming hợp lệ.
+Với EOF cũ, parser sẽ cắt frame sai chỗ.
+Vì mọi codeword có bit~7 bằng 0 (\texttt{0x00}--\texttt{0x7F}), chọn SOF \texttt{0xAA} và EOF \texttt{0xBB} (đều có bit~7 bằng 1) đảm bảo ký tự khung không bao giờ xuất hiện trong phần dữ liệu.
+Byte SEQ được thêm để ghép lệnh với ACK khi gửi lại.
+Contract được nâng lên v1.0 với frame 16 byte.
+
+\subsection{Xử lý lỗi hai lớp và gửi lại}
+\begin{enumerate}
+  \item Lớp 1 -- Hamming(7,4): mỗi nibble tự sửa 1 bit sai. Parser đếm số bit đã sửa để ghi log.
+  \item Lớp 2 -- CRC-8 và LEN: nếu sau khi giải Hamming mà CRC không khớp (thường do 2 bit sai trong cùng nibble), frame bị bỏ, End Device không trả ACK.
+  \item Gửi lại: Gateway chờ ACK tối đa 1 giây; hết giờ thì gửi lại đúng frame đó (cùng SEQ), tối đa 3 lần. Sau 3 lần thất bại, Gateway trả lỗi cho RPC và không cập nhật thuộc tính.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+      actor/.style={draw=BKBlue,fill=BKBlue,text=white,rounded corners=3pt,minimum width=2.7cm,minimum height=0.72cm,align=center,font=\scriptsize},
+      life/.style={draw=black!40,dashed,line width=0.5pt},
+      msg/.style={-{Stealth[length=5pt]},line width=0.9pt,draw=BKBlue},
+      ret/.style={-{Stealth[length=5pt]},line width=0.9pt,draw=BKTeal,dashed},
+      lab/.style={font=\scriptsize,above=0.5pt},
+      sub/.style={font=\tiny,below=0.5pt,text=black!60},
+      note/.style={draw=BKTeal,fill=PaleTeal,rounded corners=2pt,font=\scriptsize,align=left,inner sep=3pt}
+    ]
+    \def\xW{0}\def\xC{4.2}\def\xG{8.4}\def\xE{12.6}
+    \node[actor] at (\xW,0) {Web App};
+    \node[actor] at (\xC,0) {CoreIoT};
+    \node[actor] at (\xG,0) {Gateway (Core 0)};
+    \node[actor] at (\xE,0) {End Device (Core 1)};
+    \foreach \x in {\xW,\xC,\xG,\xE} \draw[life] (\x,-0.4) -- (\x,-5.75);
+    \draw[msg] (\xW,-0.95) -- node[lab]{1. POST /api/plugins/rpc/twoway} node[sub]{\texttt{setDevice\{room,dev,value\}}} (\xC,-0.95);
+    \draw[msg] (\xC,-1.55) -- node[lab]{2. MQTT rpc/request/\{id\}} (\xG,-1.55);
+    \node[note,anchor=west] at (\xG+0.15,-1.5) {3. Kiểm tra, vào FIFO 16 ô};
+    \draw[msg] (\xG,-2.3) -- node[lab]{4. Frame 16 B, CMD \texttt{0x02}, SEQ $n$} node[sub]{Hamming(7,4) + CRC-8} (\xE,-2.3);
+    \node[note,anchor=east] at (\xE-0.15,-3.3) {5. Giải Hamming, kiểm CRC\\6. I2C $\rightarrow$ PCA9685};
+    \draw[black!50,densely dotted,line width=0.9pt] (\xG-0.1,-2.35) -- (\xG-0.1,-4.15);
+    \node[note,anchor=east,draw=black!40,fill=white,text width=3.3cm] at (\xG-0.25,-3.3) {Chờ ACK $\le$ 1 s; CRC sai $\Rightarrow$ không có ACK $\Rightarrow$ gửi lại cùng SEQ (tối đa 3 lần)};
+    \draw[ret] (\xE,-4.2) -- node[lab]{7. ACK, CMD \texttt{0x03}, \texttt{0x00} = OK} (\xG,-4.2);
+    \draw[ret] (\xG,-4.8) -- node[lab]{8. rpc/response/\{id\}: \{ok:true\}} node[sub]{+ publish thuộc tính mới} (\xC,-4.8);
+    \draw[ret] (\xC,-5.4) -- node[lab]{9. HTTP 200 \{ok:true\}} node[sub]{polling 2,5 s cập nhật giao diện} (\xW,-5.4);
+  \end{tikzpicture}}
+  \caption{Trình tự xử lý một lệnh RPC từ ứng dụng tới thiết bị}
+  \label{fig:seq}
+\end{figure}
+
+\section{Bảo mật dữ liệu bằng AES-128}
+
+\subsection{Thiết kế}
+Thư viện \texttt{crypto\_aes} cài đặt AES-128 theo FIPS-197\cite{fips197}, chế độ CBC, đệm PKCS\#7 và Base64, viết bằng C thuần để chạy được cả trên PC (kiểm thử) lẫn ESP32.
+Mỗi chu kỳ 5 giây Gateway:
+\begin{enumerate}
+  \item tạo JSON rút gọn chứa 8 số đo và bộ đếm, ví dụ:
+\begin{lstlisting}
+{"t":26.5,"h":62.0,"g":0,"ft":4,"l1":0,"l2":0,"w1":0,"w2":0,"seq":1}
+\end{lstlisting}
+  \item sinh IV 16 byte bằng bộ sinh số ngẫu nhiên phần cứng \texttt{esp\_random()};
+  \item mã hóa và gửi \texttt{enc\_payload = Base64(IV || ciphertext)} cùng telemetry.
+\end{enumerate}
+Bộ đếm \texttt{seq} trong bản rõ giúp bên nhận phát hiện bản tin bị phát lại.
+Khóa 16 byte được thống nhất trong nhóm và không ghi vào tài liệu chung.
+
+\subsection{Lựa chọn phạm vi mã hóa}
+Contract đưa ra hai phương án:
+(A) mã hóa toàn bộ payload -- an toàn nhất nhưng Rule Engine của CoreIoT không giải mã được, nên dashboard và 5 luật không đọc được dữ liệu;
+(B) chỉ mã hóa phần nhạy cảm.
+Nhóm chọn phương án B mở rộng: gửi 8 giá trị cảm biến dạng rõ để dashboard và Rule Chain hoạt động, đồng thời gửi \texttt{enc\_payload} chứa toàn bộ số đo.
+Ứng dụng phía người dùng giải mã \texttt{enc\_payload} để kiểm chứng dữ liệu nhận từ thiết bị là nguyên vẹn.
+Nhóm nêu rõ đây là một hạn chế: bản rõ vẫn đi song song nên AES ở đây chứng minh được cơ chế mã hóa đầu cuối, chưa che giấu hoàn toàn dữ liệu trên đường truyền. Hướng khắc phục ở mục~\ref{sec:future}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{graphics/07-webapp-aes128-verified.png}
+  \caption{Web App giải mã \texttt{enc\_payload}: hiển thị IV và JSON gốc}
+  \label{fig:aes}
+\end{figure}
+
+\section{Cấu hình CoreIoT}
+
+\subsection{Thiết bị, khách hàng và phân quyền}
+Toàn bộ căn hộ là một thiết bị \texttt{SmartHome} trên CoreIoT.
+Thiết bị được gán cho Customer \texttt{SmartHome Team}; tài khoản Customer User của nhóm thuộc nhóm Customer Administrators nên đọc được telemetry, thuộc tính, cảnh báo và gọi được RPC.
+Nếu thiết bị chưa gán cho Customer, lệnh RPC từ tài khoản người dùng bị từ chối với mã 403 -- đây là lý do bước gán được đưa vào việc của tuần 1.
+Khi khởi động, Gateway gửi bộ 23 thuộc tính mặc định một lần để dashboard có đủ khóa.
+Cấu hình dashboard và Rule Chain được xuất ra JSON (\texttt{06-coreiot/}) và có script Python \texttt{setup\_coreiot.py} để triển khai lại qua REST API.
+
+\subsection{Dashboard 6 phòng}
+Dashboard gồm biểu đồ chuỗi thời gian (nhiệt độ, độ ẩm, gas, tủ lạnh, độ sáng 2 phòng ngủ), bảng trạng thái 23 thuộc tính, công tắc điều khiển và bảng cảnh báo (Hình~\ref{fig:dash}).
+Widget biểu đồ dùng loại \texttt{basic\_timeseries} tương thích phiên bản ThingsBoard 4.2 PE của CoreIoT.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.49\linewidth]{graphics/02-coreiot-dashboard-top.png}\hfill
+  \includegraphics[width=0.49\linewidth]{graphics/03-coreiot-dashboard-devices.png}
+  \caption{Dashboard CoreIoT: biểu đồ cảm biến (trái), trạng thái thiết bị và cảnh báo (phải)}
+  \label{fig:dash}
+\end{figure}
+
+\subsection{Rule Chain: 5 luật tự động}
+Rule Chain \texttt{SmartHome 24 -- 5 Rules (R1--R5)} được nối vào nhánh Success của nút Save Timeseries trong Root Rule Chain, nên mọi gói telemetry đã lưu đều đi qua các luật.
+
+\begin{table}[H]
+  \centering
+  \caption{Năm luật tự động trên CoreIoT}
+  \label{tab:rules}
+  \small
+  \begin{tabularx}{\linewidth}{|p{0.8cm}|p{3.3cm}|L|L|}
+    \hline
+    Mã & Điều kiện & Hành động & Chống lặp \\ \hline
+    R1 & \texttt{kitchen\_gas > 60} & Alarm CRITICAL ``Gas bếp cao''; RPC tắt bếp (room 3, dev 6, value 0) & Chỉ gửi RPC khi \texttt{kitchen\_stove == 1} \\ \hline
+    R2 & \texttt{living\_temp > 30} & Alarm MAJOR ``Nhiệt độ khách cao''; RPC bật AC khách (room 0, dev 2, value 1) & Chỉ gửi RPC khi \texttt{living\_ac == 0} \\ \hline
+    R3 & \texttt{fridge\_temp > 8} & Alarm WARNING ``Tủ lạnh nóng'' & Alarm được gộp theo loại \\ \hline
+    R4 & \texttt{wc1\_motion == 1} & RPC bật đèn WC1; nút Delay 30\,s rồi RPC tắt & -- \\ \hline
+    R5 & \texttt{wc2\_motion == 1} & Tương tự R4 cho WC2 & -- \\ \hline
+  \end{tabularx}
+\end{table}
+
+Không có bộ lọc chống lặp, R1 và R2 sẽ gửi một RPC mỗi 5 giây chừng nào điều kiện còn đúng, làm đầy hàng đợi của Gateway.
+Bộ lọc dựa trên thuộc tính trạng thái hiện tại giải quyết vấn đề này.
+
+\section{Ứng dụng người dùng}
+
+\subsection{Web App}
+Web App (\texttt{05-web-app/}) viết bằng HTML, CSS và JavaScript thuần (Hình~\ref{fig:webapp}).
+Vì trình duyệt chặn gọi trực tiếp API CoreIoT do CORS, nhóm viết một proxy Python nhỏ (\texttt{server.py}, cổng 8080) phục vụ giao diện và chuyển tiếp \texttt{/api/*} sang \texttt{app.coreiot.io}.
+Chức năng chính:
+\begin{itemize}
+  \item đăng nhập bằng tài khoản Customer User (hoặc dán JWT; có chế độ Demo Offline khi không có mạng);
+  \item tổng quan 6 phòng, công tắc cho 18 thiết bị, thanh trượt mức bếp 0--9, ô nhập nhiệt độ AC (16--30\,°C) và lò (16--250\,°C);
+  \item bảng cảnh báo, nhật ký RPC và khung giải mã AES dùng Web Crypto API.
+\end{itemize}
+
+Để tránh công tắc ``nhảy'' khi kết quả polling cũ về sau một thao tác mới, Web App:
+(1) polling tuần tự mỗi 2,5 giây và đánh số phiên \texttt{pollSeq}, bỏ kết quả của phiên cũ;
+(2) giữ trạng thái lạc quan của thiết bị vừa thao tác trong 4 giây (\texttt{holdUntil});
+(3) đặt timeout RPC 12 giây để chờ đủ thời gian hàng đợi và gửi lại.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{graphics/05-webapp-dashboard-top.png}
+  \caption{Giao diện Web App điều khiển 6 phòng}
+  \label{fig:webapp}
+\end{figure}
+
+\subsection{Ứng dụng di động 3D (Unity 6)}
+Ngoài yêu cầu của đề, nhóm làm thêm ứng dụng di động dựng căn hộ 3D cắt mái bằng Unity 6\cite{unity} (\texttt{09-mobile-3d-app/}), gồm 9 script C\# chạy lúc runtime và 1 script Editor:
+\begin{itemize}
+  \item \texttt{CoreIoTClient}: gọi HTTPS trực tiếp tới CoreIoT bằng \texttt{UnityWebRequest} (ứng dụng native không bị CORS nên không cần proxy), polling 2,5 giây, timeout RPC 12 giây;
+  \item \texttt{Aes128Helper}: giải mã \texttt{enc\_payload} bằng \texttt{System.Security.Cryptography.Aes};
+  \item \texttt{SmartHome3DBuilder}, \texttt{Device3DItem}: dựng 6 phòng và 18 đối tượng tương tác -- đèn phát sáng, quạt trần quay, bếp sáng theo mức 0--9, hiệu ứng cảnh báo gas, nhiệt độ cao và hiện diện WC;
+  \item \texttt{TouchCameraController}, \texttt{MobileHUDController}: xoay, thu phóng, di chuyển camera bằng cảm ứng, chọn nhanh từng phòng, chạm vào đồ vật để bật/tắt.
+\end{itemize}
+Bản Android được build thành file APK (IL2CPP ARM64, Android 8.0+).
+Bản iOS được xuất thành Xcode project và đóng gói IPA bằng GitHub Actions trên runner macOS.
+
+\begin{figure}[H]
+  \centering
+  \begin{tabular}{@{}c@{\hspace{0.02\linewidth}}c@{}}
+    \includegraphics[width=0.49\linewidth]{graphics/khach-app.jpg} &
+    \includegraphics[width=0.49\linewidth]{graphics/ngu-app.jpg} \\
+    (a) Phòng khách & (b) Phòng ngủ 1 \\[2mm]
+    \includegraphics[width=0.49\linewidth]{graphics/an-app.jpg} &
+    \includegraphics[width=0.49\linewidth]{graphics/wc-app.jpg} \\
+    (c) Bếp -- ăn & (d) WC 1 \\
+  \end{tabular}
+  \caption{Giao diện ứng dụng Mobile 3D theo từng phòng (màn hình ngang 1920$\times$1080)}
+  \label{fig:mobile}
+\end{figure}

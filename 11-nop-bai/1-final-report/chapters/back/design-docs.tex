@@ -1,0 +1,86 @@
+\chapter{Tài liệu thiết kế chi tiết}
+\label{app:design}
+
+\section{Bảng ánh xạ đầy đủ 18 đầu ra}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|c|c|l|c|p{4.2cm}|p{4.6cm}|}
+  \caption{Ánh xạ kênh PCA9685, thiết bị và thuộc tính}\label{tab:full-map}\\
+  \hline
+  Board & Kênh & Phòng & DEV & Thiết bị (linh kiện) & Thuộc tính \\ \hline
+  \endfirsthead
+  \hline
+  Board & Kênh & Phòng & DEV & Thiết bị (linh kiện) & Thuộc tính \\ \hline
+  \endhead
+  A \texttt{0x40} & 0 & living & 1 & TV (LED vàng) & \texttt{living\_tv} \\ \hline
+  A & 1 & living & 2/10 & Máy lạnh (LED xanh) & \texttt{living\_ac}, \texttt{living\_ac\_set} \\ \hline
+  A & 2 & living & 3 & Quạt (servo) & \texttt{living\_fan} \\ \hline
+  A & 3 & living & 4 & Đèn 1 (LED trắng) & \texttt{living\_light1} \\ \hline
+  A & 4 & living & 5 & Đèn 2 (LED trắng) & \texttt{living\_light2} \\ \hline
+  A & 5 & bed1 & 2/10 & Máy lạnh (LED xanh) & \texttt{bed1\_ac}, \texttt{bed1\_ac\_set} \\ \hline
+  A & 6 & bed1 & 3 & Quạt (servo) & \texttt{bed1\_fan} \\ \hline
+  A & 7 & bed1 & 1 & TV (LED vàng) & \texttt{bed1\_tv} \\ \hline
+  A & 8 & bed1 & 4 & Đèn (LED trắng) & \texttt{bed1\_light} \\ \hline
+  A & 9 & bed2 & 2/10 & Máy lạnh (LED xanh) & \texttt{bed2\_ac}, \texttt{bed2\_ac\_set} \\ \hline
+  A & 10 & bed2 & 3 & Quạt (servo) & \texttt{bed2\_fan} \\ \hline
+  A & 11 & bed2 & 1 & TV (LED vàng) & \texttt{bed2\_tv} \\ \hline
+  A & 12 & bed2 & 4 & Đèn (LED trắng) & \texttt{bed2\_light} \\ \hline
+  A & 13 & kitchen & 6 & Bếp điện (LED đỏ PWM 0--9) & \texttt{kitchen\_stove}, \texttt{kitchen\_stove\_level} \\ \hline
+  A & 14 & kitchen & 7/11 & Lò nướng (LED cam) & \texttt{kitchen\_oven}, \texttt{kitchen\_oven\_set} \\ \hline
+  A & 15 & kitchen & 8 & Tủ lạnh (LED xanh) & \texttt{kitchen\_fridge} \\ \hline
+  B \texttt{0x41} & 0 & wc1 & 9 & Đèn WC (LED trắng) & \texttt{wc1\_light} \\ \hline
+  B & 1 & wc2 & 9 & Đèn WC (LED trắng) & \texttt{wc2\_light} \\ \hline
+\end{longtable}}
+Tổng cộng có 23 thuộc tính: 18 thuộc tính trạng thái (mỗi đầu ra một thuộc tính) cộng 5 thuộc tính giá trị gồm nhiệt độ cài đặt của 3 máy lạnh, nhiệt độ cài đặt lò nướng và mức bếp điện.
+
+\section{Bảng đầu vào cảm biến}
+\begin{table}[H]
+  \centering
+  \caption{7 đầu vào cảm biến}
+  \label{tab:inputs}
+  \small
+  \begin{tabularx}{\linewidth}{|l|l|l|l|L|}
+    \hline
+    Phòng & Cảm biến (linh kiện) & Chân & Mã UART & Telemetry \\ \hline
+    living & Nhiệt độ, độ ẩm (BME280) & I2C0 0x76 & -- (Gateway đọc) & \texttt{living\_temp}, \texttt{living\_hum} \\ \hline
+    bed1 & Độ sáng (biến trở) & GPIO35 & \texttt{0x11} & \texttt{bed1\_lux} (0--100\,\%) \\ \hline
+    bed2 & Độ sáng (biến trở) & GPIO32 & \texttt{0x11} & \texttt{bed2\_lux} (0--100\,\%) \\ \hline
+    kitchen & Khí gas (biến trở) & GPIO34 & \texttt{0x12} & \texttt{kitchen\_gas} (0--100\,\%) \\ \hline
+    kitchen & Nhiệt độ tủ lạnh (DS18B20) & GPIO4 & \texttt{0x13} & \texttt{fridge\_temp} (gửi $T+50$) \\ \hline
+    wc1 & Hiện diện (nút nhấn) & GPIO13 & \texttt{0x14} & \texttt{wc1\_motion} (0/1) \\ \hline
+    wc2 & Hiện diện (nút nhấn) & GPIO14 & \texttt{0x14} & \texttt{wc2\_motion} (0/1) \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{API thư viện frame}
+\begin{lstlisting}[language=C,caption={Giao diện chính của frame\_ecc.h}]
+#define FRAME_SOF        0xAAu
+#define FRAME_EOF        0xBBu
+#define FRAME_WIRE_SIZE  16u   /* SOF(1) + 7*2(14) + EOF(1) */
+
+typedef struct {
+    uint8_t seq, cmd, room, dev, value;
+    uint8_t corrected_bits;   /* so bit Hamming da sua */
+} SmartFrame;
+
+uint8_t     hamming74_encode_nibble(uint8_t nibble);
+uint8_t     hamming74_decode_nibble(uint8_t codeword, bool *corrected);
+uint8_t     crc8_compute(const uint8_t *data, size_t len);
+FrameStatus frame_encode(const SmartFrame *f, uint8_t wire[16]);
+FrameStatus frame_decode(const uint8_t wire[16], SmartFrame *out);
+bool        frame_parser_feed(FrameParser *p, uint8_t b, SmartFrame *out);
+\end{lstlisting}
+
+\section{Lịch sử phiên bản contract}
+\begin{table}[H]
+  \centering
+  \caption{Lịch sử thay đổi contract}
+  \label{tab:contract-history}
+  \small
+  \begin{tabularx}{\linewidth}{|l|p{2.2cm}|L|}
+    \hline
+    Phiên bản & Ngày & Nội dung \\ \hline
+    v0.1 & 27/10/2026 & Bản nháp: mã phòng/thiết bị, chân ESP32, frame 14 byte (EOF \texttt{0x55}), telemetry, thuộc tính, RPC, 5 luật. \\ \hline
+    v1.0 & 11/2026 & Frame 16 byte: EOF \texttt{0xBB}, thêm SEQ, CRC phủ LEN..VALUE; tách DEV 10/11 cho cài nhiệt độ; chốt AES phương án B mở rộng. \\ \hline
+    v1.2 & 29/11/2026 & Hàng đợi RPC 16 ô, \texttt{keepAlive} 30\,s, gửi thuộc tính khởi tạo một lần; polling 2,5\,s, \texttt{holdUntil} 4\,s, timeout RPC 12\,s; thông số Mobile App 3D. \\ \hline
+  \end{tabularx}
+\end{table}

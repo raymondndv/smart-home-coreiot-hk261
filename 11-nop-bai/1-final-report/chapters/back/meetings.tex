@@ -1,0 +1,54 @@
+\chapter{Biên bản họp nhóm}
+\label{app:meetings}
+
+Thành phần cố định: Nguyễn Võ Anh Quân (A), Nguyễn Đại Vinh (B), Trần Lê Minh (C), Hồ Khánh Hưng (D, trưởng nhóm, chủ trì).
+Thư ký luân phiên. Hình thức: họp trực tuyến, 20:00--21:00.
+
+% \meeting{số}{ngày}{thư ký}{nội dung}{quyết định}{việc cần làm}
+\newcommand{\meeting}[6]{%
+  \section{Buổi họp #1 -- #2}
+  \noindent\begin{tabularx}{\linewidth}{|p{2.6cm}|L|}
+    \hline
+    Thời gian & #2, 20:00--21:00 \\ \hline
+    Có mặt & 4/4 thành viên \\ \hline
+    Chủ trì / thư ký & Hồ Khánh Hưng / #3 \\ \hline
+    Nội dung & #4 \\ \hline
+    Quyết định & #5 \\ \hline
+    Việc cần làm & #6 \\ \hline
+  \end{tabularx}
+}
+
+\meeting{1}{27/10/2026}{Trần Lê Minh}
+{Đọc yêu cầu đề tài. Thống nhất kiến trúc Gateway -- End Device -- CoreIoT -- Web App, chạy hai tác vụ trên một ESP32 trong Wokwi. Rà bản nháp contract v0.1: mã phòng, mã thiết bị, chân ESP32, frame UART, telemetry, thuộc tính, RPC \texttt{setDevice}, 5 luật.}
+{Chia vai trò A (Gateway), B (End Device), C (thư viện), D (CoreIoT, ứng dụng, trưởng nhóm). Chỉ D được sửa contract, sửa phải được cả nhóm đồng ý. Token và khóa AES không đưa lên thư mục chung.}
+{D: tạo lại token, tạo Customer và gán thiết bị, thử CORS (tuần 1). B: POC Custom Chip PCA9685/BME280. A: POC MQTT và UART loopback cùng B. C: ban hành header \texttt{frame\_ecc.h}, \texttt{crypto\_aes.h}.}
+
+\meeting{2}{03/11/2026}{Nguyễn Đại Vinh}
+{B báo cáo POC: hai Custom Chip chạy được, PCA9685 đổi được địa chỉ \texttt{0x41}, servo quay đúng 0°/90°. A báo cáo MQTT lên CoreIoT ổn định. D báo cáo trình duyệt bị chặn CORS khi gọi API CoreIoT. Chốt các câu hỏi Q1--Q4 trong contract.}
+{Q1: AES theo phương án B (giữ bản rõ cho dashboard và luật, kèm trường mã hóa). Q3: nhiệt độ tủ lạnh gửi $T+50$. Q4: lò nướng 16--250\,°C. Web App dùng proxy Python cục bộ để tránh CORS. Board A cố định 50\,Hz.}
+{B: hoàn thiện \texttt{diagram.json} và driver 18 đầu ra. A: đọc BME280 thật, parse RPC, gửi thuộc tính khởi tạo. C: hoàn thiện \texttt{frame\_ecc} và unit test. D: dựng khung dashboard.}
+
+\meeting{3}{10/11/2026}{Nguyễn Võ Anh Quân}
+{C trình bày kết quả unit test và phát hiện frame mẫu (SEQ 42, DEV 10, VALUE 25) chứa byte \texttt{0x55} trùng EOF cũ. Thảo luận việc ACK cũ bị nhầm khi gửi lại. A và B ghép thư viện vào Wokwi.}
+{Đổi EOF sang \texttt{0xBB}; thêm byte SEQ; frame mới 16 byte; CRC phủ LEN..VALUE. Tách DEV 10/11 cho cài nhiệt độ AC và lò. Nâng contract lên v1.0.}
+{C: cập nhật thư viện và test theo frame 16 byte, viết AES và test FIPS-197. A, B: nối UART hai chiều có ACK khớp SEQ. D: cập nhật contract v1.0, tạo 23 thuộc tính.}
+
+\meeting{4}{17/11/2026}{Hồ Khánh Hưng}
+{Chạy thử điều khiển 18 thiết bị từ dashboard. D trình bày Rule Chain R1--R5. Phát hiện R1, R2 gửi RPC lặp mỗi 5 giây khi điều kiện còn đúng. Bàn cách hẹn tắt đèn WC 30 giây.}
+{Thêm bộ lọc trạng thái cho R1 (\texttt{kitchen\_stove == 1}) và R2 (\texttt{living\_ac == 0}). Hẹn tắt WC đặt ở Rule Chain bằng nút Delay 30\,s; nút WC dùng ngắt và gửi ngay. Nối Rule Chain vào nhánh Success của Save Timeseries.}
+{A, C: tích hợp AES và gửi \texttt{enc\_payload}. D: dựng Web App (đăng nhập, 6 phòng, RPC, giải mã AES). B: hoàn thiện ngắt WC có chống dội.}
+
+\meeting{5}{24/11/2026}{Trần Lê Minh}
+{Thử Web App với hệ thống thật. Phát hiện lỗi: bấm nhanh nhiều công tắc thì có lệnh bị mất và công tắc tự quay về sau khoảng 10 giây. Phân tích nguyên nhân: Gateway chỉ có 1 ô chứa RPC; mỗi lần MQTT kết nối lại thì gửi lại toàn bộ thuộc tính mặc định; Web App polling chồng lên nhau.}
+{Gateway dùng hàng đợi FIFO 16 ô, \texttt{keepAlive} 30\,s, cờ chỉ gửi thuộc tính khởi tạo một lần. Web App polling tuần tự 2,5\,s có \texttt{pollSeq}, giữ trạng thái 4\,s sau thao tác, timeout RPC 12\,s. Lên kế hoạch chạy TC1--TC9 trên hệ thống thật.}
+{A: sửa Gateway. D: sửa Web App, viết \texttt{test\_e2e\_coreiot.py}. C: chuẩn bị bảng kết quả kiểm thử. B: kiểm tra lại toàn bộ đầu ra sau self-test. Cả nhóm chạy kiểm thử live (28/11).}
+
+\meeting{6}{01/12/2026}{Nguyễn Đại Vinh}
+{Tổng kết TC1--TC9 đạt trên hệ thống thật (28/11), TC9 xác nhận lỗi hoàn nguyên đã hết. D trình bày ứng dụng Mobile 3D Unity, bản APK và pipeline iOS. Thống nhất kịch bản video demo 7 cảnh.}
+{Contract v1.2. Video quay hệ thống thật, có cảnh R1 và R4 để bổ sung bằng chứng cho TC4, TC6. Slide theo mẫu Bách khoa, 19 trang.}
+{B: quay và dựng video demo. D: hoàn thiện slide, kiểm thử TC10. A, C: soạn nội dung slide phần Gateway và giao thức, AES.}
+
+\meeting{7}{08/12/2026}{Nguyễn Võ Anh Quân}
+{Duyệt video demo (3 phút 04 giây), slide, báo cáo và poster. Rà soát mã nguồn trước khi nộp: phát hiện token thiết bị, khóa AES và mật khẩu tài khoản còn nằm trong một số file.}
+{Mã nguồn nộp phải thay token, khóa và mật khẩu bằng placeholder. Phân công thuyết trình (khoảng 20 phút): Quân -- trang 1--8 (mục tiêu, kiến trúc, phần cứng, chân, nguồn); Minh -- trang 9--12 (PWM, FreeRTOS, UART, luồng RPC, AES); Hưng -- trang 13--17 (CoreIoT, Web App, kiểm thử, Mobile 3D); Vinh -- video demo và kết luận.}
+{D: tổng hợp báo cáo cuối kỳ và nộp. Cả nhóm: tập thuyết trình theo kịch bản.}

@@ -1,0 +1,36 @@
+=== WOKWI LIVE SIMULATION LOG (MQTT_OK -> app.coreiot.io:1883) ===
+Project URL: https://wokwi.com/projects/481898092016650241
+Device     : SmartHome-01 (Token: jruevjdti9puwspe444g)
+
+[Chips Console]
+chip-bme280  [BME280] Custom chip ready at I2C 0x76
+chip-pca9685 [PCA9685] Custom chip ready at I2C 0x40
+chip-pca9685 [PCA9685] Custom chip ready at I2C 0x41
+
+[Serial Monitor]
+==========================================
+  SmartHome CoreIoT - Nhom 24 (Contract v1.0)
+  ESP32 Dual-Task: Gateway + End Device
+==========================================
+[ED] End Device initialized (2x PCA9685, DS18B20, 3x ADC, 2x WC, UART2)
+[GW] BME280 init: OK (0x76)
+[GW] Connecting Wi-Fi............ OK (10.10.0.2)
+[GW][SELFTEST] Testing UART1<->UART2 + Hamming 1-bit repair + PCA9685...
+[GW][TEST] Injected 1-bit error in UART frame byte 5
+[ED] Hamming repaired 1 bit(s) on SEQ=1
+[ED] Exec CMD=0x02 SEQ=1 room=0 dev=4 val=1 -> ACK=0x00
+[GW][SELFTEST] Living Light1 ON (1-bit fault injected): PASS (ack=0x00)
+[ED] Exec CMD=0x02 SEQ=2 room=0 dev=3 val=1 -> ACK=0x00
+[GW][SELFTEST] Living Fan Servo 90 deg: PASS (ack=0x00)
+[ED] Exec CMD=0x02 SEQ=3 room=3 dev=6 val=5 -> ACK=0x00
+[GW][SELFTEST] Kitchen Stove PWM level 5: PASS (ack=0x00)
+[ED] Exec CMD=0x02 SEQ=4 room=4 dev=9 val=1 -> ACK=0x00
+[GW][SELFTEST] WC1 Light (PCA9685 Board B 0x41): PASS (ack=0x00)
+[GW][TEST] Injected 2-bit error in UART frame byte 5 (expect retry)
+[GW] ACK timeout (attempt 1/3) for SEQ=5
+[ED] Exec CMD=0x02 SEQ=5 room=4 dev=9 val=0 -> ACK=0x00
+[GW][SELFTEST] WC1 Light OFF (2-bit fault + CRC reject + retry): PASS (ack=0x00)
+[GW] Connecting MQTT to CoreIoT... OK
+[GW] Published all 23 initial attributes to CoreIoT
+[GW] Telemetry MQTT_OK | T=26.5 H=62.0 Gas=0 Fridge=4 Lux=0/0 WC=0/0
+[GW] AES-128 enc_payload (128B): CNjhmfwayP6FAnF3IwpZzTeCMfLdvYO1FNszZAXIY2iWn+rNoNhgqCZaAkt1BvnkPkbaBo2ngIPH/iCHjLCAU+NeOnBURMawd+TzC7JGNkYDR0dZlPOWV08wspKK9qFO

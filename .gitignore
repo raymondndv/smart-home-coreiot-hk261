@@ -1,0 +1,44 @@
+# Python
+**/__pycache__/
+*.py[cod]
+
+# Unity 6 cache & build artifacts (09-mobile-3d-app/SmartHome3D-Unity)
+09-mobile-3d-app/SmartHome3D-Unity/Library/
+09-mobile-3d-app/SmartHome3D-Unity/Temp/
+09-mobile-3d-app/SmartHome3D-Unity/Obj/
+09-mobile-3d-app/SmartHome3D-Unity/Logs/
+09-mobile-3d-app/SmartHome3D-Unity/UserSettings/
+09-mobile-3d-app/SmartHome3D-Unity/.utmp/
+09-mobile-3d-app/SmartHome3D-Unity/build/
+09-mobile-3d-app/SmartHome3D-Unity/*.csproj
+09-mobile-3d-app/SmartHome3D-Unity/*.sln
+
+# iOS Xcode export (tracked separately via Git LFS in SmartHome24-iOS)
+09-mobile-3d-app/Build-iOS-Xcode/
+
+# Unpacked Android APK directory (SmartHome24-3D.apk is kept)
+09-mobile-3d-app/SmartHome24-3D/
+
+# Unity build logs
+09-mobile-3d-app/unity-*.log
+
+# LaTeX intermediate files (PDF outputs are kept)
+smarthome-coreiot-latex/*.aux
+smarthome-coreiot-latex/*.log
+smarthome-coreiot-latex/*.nav
+smarthome-coreiot-latex/*.out
+smarthome-coreiot-latex/*.snm
+smarthome-coreiot-latex/*.synctex.gz
+smarthome-coreiot-latex/*.toc
+smarthome-coreiot-latex/build/*.aux
+smarthome-coreiot-latex/build/*.log
+smarthome-coreiot-latex/build/*.nav
+smarthome-coreiot-latex/build/*.out
+smarthome-coreiot-latex/build/*.snm
+smarthome-coreiot-latex/build/*.toc
+
+# OS / Office temp files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx

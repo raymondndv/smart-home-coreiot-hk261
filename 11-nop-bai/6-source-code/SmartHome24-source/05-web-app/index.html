@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartHome CoreIoT — Nhóm 24</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- LOGIN OVERLAY -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-badge">NHÓM 24 • COREIOT</div>
+      <h1>SmartHome Control</h1>
+      <p class="subtitle">Đăng nhập tài khoản CoreIoT để giám sát & điều khiển 6 phòng</p>
+      <form id="login-form">
+        <label>Email CoreIoT (Customer / Tenant có mật khẩu)
+          <input type="email" id="login-email" value="member@smarthome24.vn" />
+        </label>
+        <label>Mật khẩu
+          <input type="password" id="login-pass" value="YOUR_PASSWORD" />
+        </label>
+        <label>Hoặc dán JWT Token trực tiếp <small style="color:#64748b">(nếu đăng nhập CoreIoT bằng Google)</small>
+          <input type="text" id="login-jwt" placeholder="Bỏ trống nếu dùng Email + Mật khẩu" />
+        </label>
+        <label>Tên thiết bị (Device Name)
+          <input type="text" id="login-device" value="SmartHome" required />
+        </label>
+        <label>Khóa giải mã AES-128 (16 ký tự)
+          <input type="text" id="login-aes-key" value="YOUR_AES_KEY_16B" maxlength="16" minlength="16" required />
+        </label>
+        <div id="login-error" class="error-box hidden"></div>
+        <button type="submit" id="login-btn" class="btn-primary">Đăng nhập CoreIoT</button>
+        <button type="button" id="demo-offline-btn" class="btn-ghost" style="width:100%;margin-top:8px;">Chế độ Demo
+          Offline (mô phỏng khi CoreIoT bảo trì)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="logo-dot"></span>
+        <div>
+          <h2>SmartHome CoreIoT</h2>
+          <span id="device-meta" class="meta-text">Device: SmartHome-01</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="sync-status" class="pill pill-ok">Đang đồng bộ...</span>
+        <span id="alarm-badge" class="pill pill-neutral">0 Cảnh báo</span>
+        <button id="btn-refresh" class="btn-ghost">Làm mới</button>
+        <button id="btn-logout" class="btn-danger-ghost">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 6 ROOMS GRID -->
+      <section class="rooms-grid">
+        <!-- LIVING ROOM (ROOM 0) -->
+        <article class="room-card">
+          <div class="room-header">
+            <div>
+              <h3>Phòng Khách</h3>
+              <span class="room-code">ROOM 0 • living</span>
+            </div>
+            <div class="sensor-badges">
+              <span class="sensor-pill" id="val-living_temp">-- °C</span>
+              <span class="sensor-pill" id="val-living_hum">-- %</span>
+            </div>
+          </div>
+          <div class="device-list">
+            <div class="device-row">
+              <span>TV <small>(LED vàng)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="living_tv" data-room="0" data-dev="1"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row">
+              <span>Máy lạnh <small>(LED xanh)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="living_ac" data-room="0" data-dev="2"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row sub-row">
+              <span>Nhiệt độ AC (16–30°C)</span>
+              <div class="num-control">
+                <input type="number" id="inp-living_ac_set" min="16" max="30" value="25" />
+                <button class="btn-mini" onclick="sendNumeric(0, 10, 'inp-living_ac_set')">Đặt</button>
+              </div>
+            </div>
+            <div class="device-row">
+              <span>Quạt <small>(Servo 0°/90°)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="living_fan" data-room="0" data-dev="3"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row">
+              <span>Đèn LED 1 <small>(LED trắng)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="living_light1" data-room="0" data-dev="4"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row">
+              <span>Đèn LED 2 <small>(LED trắng)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="living_light2" data-room="0" data-dev="5"><span
+                  class="slider"></span></label>
+            </div>
+          </div>
+        </article>
+
+        <!-- BEDROOM 1 (ROOM 1) -->
+        <article class="room-card">
+          <div class="room-header">
+            <div>
+              <h3>Phòng Ngủ 1</h3>
+              <span class="room-code">ROOM 1 • bed1</span>
+            </div>
+            <div class="sensor-badges">
+              <span class="sensor-pill" id="val-bed1_lux">Ánh sáng: -- %</span>
+            </div>
+          </div>
+          <div class="device-list">
+            <div class="device-row">
+              <span>Máy lạnh <small>(LED xanh)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="bed1_ac" data-room="1" data-dev="2"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row sub-row">
+              <span>Nhiệt độ AC (16–30°C)</span>
+              <div class="num-control">
+                <input type="number" id="inp-bed1_ac_set" min="16" max="30" value="24" />
+                <button class="btn-mini" onclick="sendNumeric(1, 10, 'inp-bed1_ac_set')">Đặt</button>
+              </div>
+            </div>
+            <div class="device-row">
+              <span>Quạt <small>(Servo 0°/90°)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="bed1_fan" data-room="1" data-dev="3"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row">
+              <span>TV <small>(LED vàng)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="bed1_tv" data-room="1" data-dev="1"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row">
+              <span>Đèn LED <small>(LED trắng)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="bed1_light" data-room="1" data-dev="4"><span
+                  class="slider"></span></label>
+            </div>
+          </div>
+        </article>
+
+        <!-- BEDROOM 2 (ROOM 2) -->
+        <article class="room-card">
+          <div class="room-header">
+            <div>
+              <h3>Phòng Ngủ 2</h3>
+              <span class="room-code">ROOM 2 • bed2</span>
+            </div>
+            <div class="sensor-badges">
+              <span class="sensor-pill" id="val-bed2_lux">Ánh sáng: -- %</span>
+            </div>
+          </div>
+          <div class="device-list">
+            <div class="device-row">
+              <span>Máy lạnh <small>(LED xanh)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="bed2_ac" data-room="2" data-dev="2"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row sub-row">
+              <span>Nhiệt độ AC (16–30°C)</span>
+              <div class="num-control">
+                <input type="number" id="inp-bed2_ac_set" min="16" max="30" value="24" />
+                <button class="btn-mini" onclick="sendNumeric(2, 10, 'inp-bed2_ac_set')">Đặt</button>
+              </div>
+            </div>
+            <div class="device-row">
+              <span>Quạt <small>(Servo 0°/90°)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="bed2_fan" data-room="2" data-dev="3"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row">
+              <span>TV <small>(LED vàng)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="bed2_tv" data-room="2" data-dev="1"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row">
+              <span>Đèn LED <small>(LED trắng)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="bed2_light" data-room="2" data-dev="4"><span
+                  class="slider"></span></label>
+            </div>
+          </div>
+        </article>
+
+        <!-- KITCHEN (ROOM 3) -->
+        <article class="room-card">
+          <div class="room-header">
+            <div>
+              <h3>Phòng Bếp</h3>
+              <span class="room-code">ROOM 3 • kitchen</span>
+            </div>
+            <div class="sensor-badges">
+              <span class="sensor-pill" id="val-kitchen_gas">Gas: -- %</span>
+              <span class="sensor-pill" id="val-fridge_temp">Tủ lạnh: -- °C</span>
+            </div>
+          </div>
+          <div class="device-list">
+            <div class="device-row">
+              <span>Bếp điện <small>(Mức: <b id="lbl-stove-lvl">0</b>/9)</small></span>
+              <div class="range-control">
+                <input type="range" id="inp-stove-level" min="0" max="9" value="0" />
+              </div>
+            </div>
+            <div class="device-row">
+              <span>Lò nướng <small>(LED cam)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="kitchen_oven" data-room="3" data-dev="7"><span
+                  class="slider"></span></label>
+            </div>
+            <div class="device-row sub-row">
+              <span>Nhiệt độ Lò (16–250°C)</span>
+              <div class="num-control">
+                <input type="number" id="inp-kitchen_oven_set" min="16" max="250" value="180" />
+                <button class="btn-mini" onclick="sendNumeric(3, 11, 'inp-kitchen_oven_set')">Đặt</button>
+              </div>
+            </div>
+            <div class="device-row">
+              <span>Tủ lạnh <small>(LED xanh)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="kitchen_fridge" data-room="3" data-dev="8"><span
+                  class="slider"></span></label>
+            </div>
+          </div>
+        </article>
+
+        <!-- WC 1 (ROOM 4) -->
+        <article class="room-card">
+          <div class="room-header">
+            <div>
+              <h3>WC 1</h3>
+              <span class="room-code">ROOM 4 • wc1</span>
+            </div>
+            <div class="sensor-badges">
+              <span class="sensor-pill" id="val-wc1_motion">Người: Không</span>
+            </div>
+          </div>
+          <div class="device-list">
+            <div class="device-row">
+              <span>Đèn WC 1 <small>(Tự tắt sau 30s)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="wc1_light" data-room="4" data-dev="9"><span
+                  class="slider"></span></label>
+            </div>
+          </div>
+        </article>
+
+        <!-- WC 2 (ROOM 5) -->
+        <article class="room-card">
+          <div class="room-header">
+            <div>
+              <h3>WC 2</h3>
+              <span class="room-code">ROOM 5 • wc2</span>
+            </div>
+            <div class="sensor-badges">
+              <span class="sensor-pill" id="val-wc2_motion">Người: Không</span>
+            </div>
+          </div>
+          <div class="device-list">
+            <div class="device-row">
+              <span>Đèn WC 2 <small>(Tự tắt sau 30s)</small></span>
+              <label class="switch"><input type="checkbox" data-attr="wc2_light" data-room="5" data-dev="9"><span
+                  class="slider"></span></label>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- LOWER PANELS: ALARMS + AES INSPECTOR + RPC LOG -->
+      <section class="bottom-grid">
+        <article class="panel-card">
+          <div class="panel-header">
+            <h3>Cảnh báo CoreIoT (Alarms)</h3>
+            <span class="meta-text">R1 Gas &gt; 60 • R2 Temp &gt; 30 • R3 Tủ lạnh &gt; 8</span>
+          </div>
+          <div id="alarm-list" class="log-box empty-state">Không có cảnh báo đang hoạt động.</div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-header">
+            <h3>Giải mã AES-128-CBC (Trực tiếp)</h3>
+            <span id="aes-status" class="pill pill-neutral">Chờ gói tin</span>
+          </div>
+          <div class="aes-box">
+            <div><label>Ciphertext Base64 (<code>enc_payload</code>):</label><code id="aes-raw"
+                class="mono-wrap">--</code></div>
+            <div><label>IV trích xuất (16 byte Hex):</label><code id="aes-iv" class="mono-wrap">--</code></div>
+            <div><label>Plaintext JSON sau giải mã:</label><code id="aes-plain" class="mono-wrap accent">--</code></div>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-header">
+            <h3>Nhật ký RPC <code>setDevice</code></h3>
+            <button class="btn-mini" onclick="document.getElementById('rpc-log').innerHTML=''">Xóa</button>
+          </div>
+          <div id="rpc-log" class="log-box"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

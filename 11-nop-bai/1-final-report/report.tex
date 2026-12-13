@@ -1,0 +1,95 @@
+% Báo cáo cuối kỳ — BTL Hệ thống nhúng — Nhóm 24
+% Biên dịch: pdflatex thesis -> bibtex thesis -> pdflatex thesis -> pdflatex thesis
+\documentclass[final,openany]{hcmut-thesis}
+
+\usepackage{booktabs,tabularx,longtable,array,multirow,float}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[shortlabels]{enumitem}
+\setlist[itemize]{label=--}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,decorations.pathreplacing,backgrounds}
+\usepackage{url}
+
+\definecolor{BKBlue}{HTML}{1E4E79}
+\definecolor{BKTeal}{HTML}{11A7B5}
+\definecolor{PaleBlue}{HTML}{EAF4F9}
+\definecolor{PaleTeal}{HTML}{E7F6F5}
+\definecolor{CodeBg}{HTML}{F6F8FA}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{CodeBg},
+  frame=single, rulecolor=\color{black!20},
+  breaklines=true, columns=fullflexible,
+  keywordstyle=\color{BKBlue},
+  commentstyle=\color{black!55}\itshape,
+  showstringspaces=false, tabsize=2
+}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% ---------------------------------------------------------------
+% THÔNG TIN CẦN ĐIỀN TRƯỚC KHI NỘP
+% ---------------------------------------------------------------
+% Link video demo (YouTube / Google Drive). Thay chuỗi bên dưới.
+\newcommand{\videolink}{\url{https://drive.google.com/file/d/1qQhq2Qn1n1q4gdUBGfEuQI0azfwpVyrT/view?usp=sharing}}
+% Ví dụ: \newcommand{\videolink}{\url{https://youtu.be/xxxxxxxx}}
+\newcommand{\wokwilink}{\url{https://wokwi.com/projects/481898092016650241}}
+
+% Cấu hình trang bìa
+\reporttype{Báo cáo Bài tập lớn}
+\title{Hệ thống nhà thông minh IoT trên nền tảng CoreIoT}
+\stumajor{Hệ thống nhúng}
+\defcouncil{Nhóm 24}
+\supervisor{Nguyễn Hòa Hưng}
+\stuname{SINH VIÊN THỰC HIỆN:\\[2pt]
+  \begin{tabular}{@{}ll@{}}
+    Nguyễn Võ Anh Quân & 2312847 \\
+    Nguyễn Đại Vinh    & 2053589 \\
+    Trần Lê Minh       & 2312121 \\
+    Hồ Khánh Hưng      & 2111396 \\
+  \end{tabular}
+}
+
+\begin{document}
+\selectlanguage{vietnamese}
+\coverpage%
+
+\frontmatter%
+
+\include{chapters/front/declaration}
+\include{chapters/front/acknowledge}
+\include{chapters/front/abstract}
+
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\listoffigures
+
+\mainmatter%
+
+\counterwithin{equation}{chapter}
+\counterwithin{table}{chapter}
+\counterwithin{figure}{chapter}
+
+\include{chapters/main/overview}
+\include{chapters/main/methodology}
+\include{chapters/main/sys-design}
+\include{chapters/main/eval}
+\include{chapters/main/teamwork}
+
+\bibliographystyle{plain}
+\bibliography{refs/refs}
+
+\appendix%
+
+\include{chapters/back/design-docs}
+\include{chapters/back/test-suite}
+\include{chapters/back/meetings}
+
+\backmatter%
+
+\end{document}

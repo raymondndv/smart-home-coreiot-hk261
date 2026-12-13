@@ -1,0 +1,129 @@
+\chapter{Tổ chức thực hiện và quản lý nhóm}
+\label{chap:team}
+
+\section{Thành viên và phân công nhiệm vụ}
+Nhóm chia việc theo tầng của hệ thống để mỗi người sở hữu một nhóm file riêng, giảm xung đột khi không dùng Git chung trên Wokwi.
+
+\begin{table}[H]
+  \centering
+  \caption{Phân công nhiệm vụ}
+  \label{tab:ownership}
+  \small
+  \begin{tabularx}{\linewidth}{|p{3.1cm}|p{2.5cm}|L|p{1.5cm}|}
+    \hline
+    Thành viên & Vai trò & Nhiệm vụ chính & Mức đóng góp \\ \hline
+    Nguyễn Võ Anh Quân\newline 2312847 &
+    A -- Gateway ESP32 &
+    Wi-Fi, MQTT tới CoreIoT, đọc BME280; nhận và kiểm tra RPC \texttt{setDevice}; UART1, ACK/timeout/gửi lại; hàng đợi FIFO 16 lệnh; tích hợp AES và tạo \texttt{enc\_payload}; cập nhật thuộc tính sau ACK. File: \texttt{gateway.h/.cpp}, \texttt{sketch.ino}. &
+    25\,\% \\ \hline
+    Nguyễn Đại Vinh\newline 2053589 &
+    B -- End Device, Wokwi &
+    Sơ đồ \texttt{diagram.json} (29 linh kiện); 2 Custom Chip PCA9685 và BME280; driver 18 đầu ra (LED, servo, PWM bếp); ADC, DS18B20, ngắt nút WC; UART2, xử lý lệnh và trả ACK; quay video demo. File: \texttt{end\_device.h/.cpp}, \texttt{*.chip.c}. &
+    25\,\% \\ \hline
+    Trần Lê Minh\newline 2312121 &
+    C -- Thư viện, kiểm thử &
+    Thư viện Hamming(7,4), CRC-8, frame 16 byte, parser dạng luồng; thư viện AES-128-CBC, PKCS\#7, Base64; unit test vét cạn và chèn lỗi; kiểm thử giải mã chéo; tổng hợp kết quả kiểm thử. File: \texttt{03-lib-frame/}, \texttt{04-lib-crypto/}, \texttt{07-kiem-thu/}. &
+    25\,\% \\ \hline
+    Hồ Khánh Hưng\newline 2111396 &
+    D -- Trưởng nhóm; CoreIoT, ứng dụng &
+    Soạn và quản lý \texttt{contract.md}; cấu hình CoreIoT (Customer, thuộc tính, dashboard, Rule Chain R1--R5); Web App và proxy; ứng dụng Mobile 3D Unity; điều phối họp nhóm, tổng hợp báo cáo và slide. File: \texttt{01-contract/}, \texttt{config.h}, \texttt{05-web-app/}, \texttt{06-coreiot/}, \texttt{09-mobile-3d-app/}. &
+    25\,\% \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Ma trận trách nhiệm theo sản phẩm (C: chính, H: hỗ trợ)}
+  \label{tab:raci}
+  \small
+  \begin{tabularx}{\linewidth}{|L|c|c|c|c|}
+    \hline
+    Hạng mục & Quân (A) & Vinh (B) & Minh (C) & Hưng (D) \\ \hline
+    Contract, quy ước chung & H & H & H & C \\ \hline
+    Sơ đồ Wokwi, Custom Chip & H & C & & \\ \hline
+    Firmware Gateway & C & H & H & \\ \hline
+    Firmware End Device & & C & H & \\ \hline
+    Thư viện frame/ECC, AES & H & H & C & \\ \hline
+    CoreIoT: dashboard, Rule Chain & H & H & & C \\ \hline
+    Web App & & H & H & C \\ \hline
+    Mobile 3D (Unity) & & H & H & C \\ \hline
+    Kiểm thử tích hợp TC1--TC10 & C & C & C & C \\ \hline
+    Báo cáo, slide, poster & H & H & H & C \\ \hline
+    Video demo & H & C & & H \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Tiến độ thực hiện}
+\begin{table}[H]
+  \centering
+  \caption{Tiến độ theo tuần}
+  \label{tab:schedule}
+  \small
+  \begin{tabularx}{\linewidth}{|p{2.6cm}|L|p{3.6cm}|}
+    \hline
+    Tuần & Công việc chính & Mốc đạt được \\ \hline
+    1 (27/10--02/11) & Contract v0.1; Customer và gán thiết bị; thử CORS; POC Custom Chip và UART loopback & Contract được cả nhóm xác nhận \\ \hline
+    2 (03/11--09/11) & BME280 thật, RPC đơn giản; \texttt{diagram.json} đầy đủ; thư viện frame và unit test & Dữ liệu BME280 lên dashboard \\ \hline
+    3 (10/11--16/11) & AES trên PC; ghép thư viện vào Wokwi; nối UART hai chiều có ACK; dựng dashboard & Phát hiện lỗi EOF \texttt{0x55}, contract v1.0 \\ \hline
+    4 (17/11--23/11) & Khép kín dashboard $\leftrightarrow$ Gateway $\leftrightarrow$ End Device; Rule Chain R1--R5 có chống lặp & Điều khiển đủ 18 thiết bị từ CoreIoT \\ \hline
+    5 (24/11--30/11) & \texttt{enc\_payload} và Web App; sửa lỗi hoàn nguyên trạng thái (FIFO 16 ô); kiểm thử TC1--TC9 & Hệ thống chạy live (28/11); contract v1.2 \\ \hline
+    6 (01/12--07/12) & Mobile 3D Unity (Android, iOS); slide; quay video demo & TC10 đạt; video demo \\ \hline
+    7 (08/12--) & Hoàn thiện báo cáo, poster, đóng gói mã nguồn & Hồ sơ nộp \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Họp nhóm}
+Nhóm họp định kỳ mỗi tuần một lần, ngoài ra trao đổi hằng ngày qua nhóm chat.
+Mọi thay đổi ảnh hưởng nhiều người (đổi chân, đổi tên khóa, đổi frame) phải được thông báo ngay trên nhóm chat và ghi vào lịch sử contract.
+Bảng~\ref{tab:meetings-summary} tóm tắt các buổi họp; biên bản chi tiết ở Phụ lục~\ref{app:meetings}.
+
+\begin{table}[H]
+  \centering
+  \caption{Tóm tắt các buổi họp nhóm}
+  \label{tab:meetings-summary}
+  \small
+  \begin{tabularx}{\linewidth}{|c|p{1.9cm}|L|p{1.8cm}|}
+    \hline
+    \# & Ngày & Nội dung chính & Có mặt \\ \hline
+    1 & 27/10/2026 & Khởi động; thống nhất kiến trúc, phân công A--D; contract v0.1 & 4/4 \\ \hline
+    2 & 03/11/2026 & Kết quả POC Wokwi; chốt Q1--Q4 (AES phương án B, offset +50, lò 16--250\,°C) & 4/4 \\ \hline
+    3 & 10/11/2026 & Ghép thư viện frame; phát hiện EOF trùng codeword; thêm SEQ & 4/4 \\ \hline
+    4 & 17/11/2026 & Nối UART hai chiều; rà dashboard và Rule Chain; chống lặp RPC & 4/4 \\ \hline
+    5 & 24/11/2026 & Lỗi công tắc tự quay về; thiết kế FIFO 16 ô; kế hoạch kiểm thử live & 4/4 \\ \hline
+    6 & 01/12/2026 & Tổng kết TC1--TC10; Mobile 3D; kịch bản video & 4/4 \\ \hline
+    7 & 08/12/2026 & Duyệt báo cáo, slide, poster; phân công thuyết trình & 4/4 \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Video demo và sản phẩm nộp}
+
+\begin{table}[H]
+  \centering
+  \caption{Danh mục sản phẩm nộp}
+  \label{tab:deliverables}
+  \small
+  \begin{tabularx}{\linewidth}{|p{3.4cm}|L|}
+    \hline
+    Sản phẩm & Vị trí / liên kết \\ \hline
+    Video demo & \videolink \\ \hline
+    Báo cáo cuối kỳ (PDF) & \texttt{1-Report/report.pdf} \\ \hline
+    Slide thuyết trình & \texttt{2-Slide/slide.pdf} (19 trang, bản đã dùng khi thuyết trình) \\ \hline
+    Poster A0 & \texttt{3-Poster/poster.pdf} \\ \hline
+    Mã nguồn & \texttt{4-Source-code/} (đã thay token, khóa và mật khẩu bằng placeholder) \\ \hline
+    Mô phỏng Wokwi & \wokwilink \\ \hline
+    Build iOS (CI) & \url{https://github.com/raymondndv/SmartHome24-iOS} \\ \hline
+  \end{tabularx}
+\end{table}
+
+Video demo dài 3 phút 04 giây, xem tại:
+\begin{center}\videolink\end{center}
+Video quay hệ thống chạy thật (bên trái là mạch Wokwi, bên phải là Web App), gồm 7 cảnh:
+\begin{enumerate}[nosep]
+  \item tổng quan mạch và self-test UART (chèn lỗi 1 bit được sửa, lỗi 2 bit được gửi lại);
+  \item kết nối CoreIoT và đồng bộ trạng thái ban đầu;
+  \item bật đèn, quạt phòng khách và chỉnh bếp điện mức 5 $\rightarrow$ 9 từ Web App;
+  \item luật R2: tăng nhiệt độ lên 35\,°C, hệ thống cảnh báo và tự bật máy lạnh, cảnh báo hiện trên CoreIoT;
+  \item luật R1: gas vượt 60\,\% khi bếp đang bật, hệ thống cảnh báo và tự tắt bếp;
+  \item luật R4: nhấn nút WC1, đèn sáng và tự tắt sau 30 giây (đoạn chờ được tua nhanh);
+  \item giải mã AES trên Web App.
+\end{enumerate}

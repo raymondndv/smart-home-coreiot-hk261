@@ -1,0 +1,213 @@
+% Poster A0 (841 x 1189 mm) — BTL Hệ thống nhúng — Nhóm 24
+% Biên dịch: pdflatex poster.tex (2 lần)
+\documentclass{article}
+\usepackage[utf8]{vntex,inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{mathptmx,anyfontsize}
+\usepackage[vietnamese]{babel}
+\usepackage[paperwidth=841mm,paperheight=1189mm,margin=22mm,top=18mm,bottom=18mm]{geometry}
+\usepackage{graphicx,xcolor,tikz,multicol,booktabs,tabularx,array,enumitem,qrcode}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\definecolor{BK}{HTML}{1E4E79}
+\definecolor{Teal}{HTML}{11A7B5}
+\definecolor{Pale}{HTML}{EAF4F9}
+\definecolor{PaleT}{HTML}{E7F6F5}
+\definecolor{Ink}{HTML}{182A3A}
+\definecolor{Warn}{HTML}{D9822B}
+
+% Cỡ chữ cho A0
+\renewcommand{\normalsize}{\fontsize{27}{34}\selectfont}
+\renewcommand{\small}{\fontsize{24}{30}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{21}{26}\selectfont}
+\renewcommand{\large}{\fontsize{32}{39}\selectfont}
+\renewcommand{\Large}{\fontsize{38}{46}\selectfont}
+\renewcommand{\huge}{\fontsize{86}{100}\selectfont}
+\newcommand{\metricfont}{\fontsize{54}{60}\selectfont}
+
+\newtcolorbox{pbox}[1]{enhanced,colback=white,colframe=BK,boxrule=2.5mm,arc=6mm,
+  left=12mm,right=12mm,top=8mm,bottom=8mm,
+  title={\Large\bfseries #1},coltitle=white,colbacktitle=BK,
+  toptitle=5mm,bottomtitle=5mm,before skip=0mm,after skip=16mm}
+\newcommand{\metric}[2]{%
+  \begin{tcolorbox}[enhanced,colback=PaleT,colframe=Teal,boxrule=1.2mm,arc=4mm,halign=center,left=2mm,right=2mm,top=4mm,bottom=4mm,before skip=0mm,after skip=0mm]
+    {\metricfont\bfseries\color{Teal}#1}\\[2mm]{\footnotesize #2}
+  \end{tcolorbox}}
+\setlist{leftmargin=12mm,itemsep=3mm,topsep=3mm,label={\color{Teal}\textbullet}}
+
+\begin{document}
+\normalsize\color{Ink}
+
+% ================= HEADER =================
+\begin{tcolorbox}[enhanced,colback=BK,colframe=BK,arc=0mm,left=18mm,right=18mm,top=14mm,bottom=14mm,after skip=18mm]
+  \color{white}
+  \begin{minipage}[c]{0.11\linewidth}
+    \includegraphics[width=\linewidth]{graphics/hcmut.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.70\linewidth}\centering
+    {\large ĐẠI HỌC QUỐC GIA TP.HCM -- TRƯỜNG ĐẠI HỌC BÁCH KHOA\\ BÀI TẬP LỚN MÔN HỆ THỐNG NHÚNG}\\[10mm]
+    {\huge\bfseries HỆ THỐNG NHÀ THÔNG MINH IoT\\[4mm] TRÊN NỀN TẢNG CoreIoT}\\[10mm]
+    {\large GVHD: Nguyễn Hòa Hưng \quad\textbullet\quad Nhóm 24}\\[4mm]
+    {\normalsize Nguyễn Võ Anh Quân (2312847) \textbullet\ Nguyễn Đại Vinh (2053589) \textbullet\ Trần Lê Minh (2312121) \textbullet\ Hồ Khánh Hưng (2111396)}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.13\linewidth}\centering
+    \fcolorbox{white}{white}{\color{black}\qrcode[height=75mm]{https://wokwi.com/projects/481898092016650241}}\\[3mm]
+    {\footnotesize Mô phỏng Wokwi}
+  \end{minipage}
+\end{tcolorbox}
+
+% ================= METRICS =================
+\begin{minipage}{\linewidth}
+  \begin{minipage}[t]{0.155\linewidth}\metric{6}{phòng}\end{minipage}\hfill
+  \begin{minipage}[t]{0.155\linewidth}\metric{18}{đầu ra (15 LED, 3 servo)}\end{minipage}\hfill
+  \begin{minipage}[t]{0.155\linewidth}\metric{7}{đầu vào cảm biến}\end{minipage}\hfill
+  \begin{minipage}[t]{0.155\linewidth}\metric{16 B}{frame UART có ECC}\end{minipage}\hfill
+  \begin{minipage}[t]{0.155\linewidth}\metric{5}{luật tự động R1--R5}\end{minipage}\hfill
+  \begin{minipage}[t]{0.155\linewidth}\metric{10/10}{kịch bản kiểm thử đạt}\end{minipage}
+\end{minipage}
+\vspace{18mm}
+
+% ================= BODY: 3 COLUMNS =================
+\begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
+\begin{pbox}{1. Bài toán và mục tiêu}
+Xây dựng trọn chuỗi IoT cho căn hộ 6 phòng: cảm biến $\rightarrow$ vi điều khiển $\rightarrow$ đám mây $\rightarrow$ ứng dụng người dùng.
+\begin{itemize}
+  \item \textbf{Gateway ESP32}: Wi-Fi, MQTT, BME280, AES-128.
+  \item \textbf{End Device}: 2× PCA9685 điều khiển 18 đầu ra; đọc biến trở, DS18B20, nút WC.
+  \item \textbf{UART tin cậy}: Hamming(7,4) + CRC-8 + ACK/gửi lại.
+  \item \textbf{CoreIoT}: dashboard, 23 thuộc tính, RPC \texttt{setDevice}, 5 luật.
+  \item \textbf{Ứng dụng}: Web App và Mobile 3D (Unity 6).
+\end{itemize}
+{\small\color{Warn}\textbf{Mô phỏng:} phần cứng chạy trên Wokwi; TV, máy lạnh, bếp, lò, tủ lạnh được thay bằng LED, quạt bằng servo. CoreIoT là server thật.}
+\end{pbox}
+
+\begin{pbox}{2. Kiến trúc hệ thống}
+\centering
+\begin{tikzpicture}[
+    b/.style={draw=BK,fill=Pale,rounded corners=3mm,line width=1mm,align=center,font=\small,minimum height=34mm,text width=62mm},
+    t/.style={draw=Teal,fill=PaleT,rounded corners=3mm,line width=1mm,align=center,font=\small,minimum height=34mm,text width=62mm},
+    a/.style={-{Stealth[length=7mm]},line width=1.6mm,draw=BK},
+    l/.style={font=\footnotesize,align=center}]
+  \node[b] (s) at (0,0) {Cảm biến\\\footnotesize biến trở, DS18B20, nút};
+  \node[t] (e) at (0,-60mm) {\textbf{End Device}\\\footnotesize Core 1};
+  \node[b] (p) at (0,-120mm) {2× PCA9685\\\footnotesize 15 LED + 3 servo};
+  \node[t] (g) at (120mm,-60mm) {\textbf{Gateway}\\\footnotesize Core 0};
+  \node[b] (m) at (120mm,0) {BME280};
+  \node[b,fill=BK,text=white] (c) at (120mm,-130mm) {\textbf{CoreIoT}\\\footnotesize MQTT, REST};
+  \node[t] (w) at (60mm,-190mm) {Web App / Mobile 3D};
+  \draw[a] (s) -- (e); \draw[a] (e) -- (p); \draw[a] (m) -- (g);
+  \draw[a,<->] (e) -- node[l,above]{UART}node[l,below]{16 B} (g);
+  \draw[a,<->] (g) -- node[l,right]{telemetry + AES\\RPC} (c);
+  \draw[a,<->] (c) -- (w);
+\end{tikzpicture}\\[6mm]
+{\small Gateway và End Device là hai tác vụ FreeRTOS trên cùng một ESP32, chỉ nói chuyện qua dây UART nối chéo -- giữ nguyên logic như hai vi điều khiển tách biệt.}
+\end{pbox}
+
+\begin{pbox}{3. Phần cứng ESP32}
+\includegraphics[width=\linewidth]{graphics/10-esp32-hardware-block-schematic.png}\\[6mm]
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}lX@{}}
+I2C0 21/22 & BME280 (Gateway) \\
+I2C1 18/19 & PCA9685 0x40, 0x41 (End Device) \\
+ADC1 34/35/32 & gas, lux ×2 (ADC2 bị khóa khi bật Wi-Fi) \\
+UART 25$\to$16, 17$\to$26 & 115\,200 bps, nối chéo \\
+\end{tabularx}}\\[4mm]
+{\small PCA9685 cố định \textbf{50 Hz} (PRE\_SCALE = 121): servo 120/307 tick = 0°/90°; bếp duty = 455 × mức (0--9). Hai Custom Chip PCA9685 và BME280 do nhóm tự viết bằng C.}
+\end{pbox}
+\end{minipage}\hfill
+%
+\begin{minipage}[t]{0.33\linewidth}\vspace{0pt}
+\begin{pbox}{4. Giao thức UART tin cậy}
+\centering
+\begin{tikzpicture}[f/.style={draw=BK,line width=0.8mm,minimum height=24mm,align=center,font=\footnotesize,inner sep=1mm}]
+  \node[f,fill=Pale,minimum width=24mm] (a) {SOF\\AA};
+  \foreach \n/\t [remember=\n as \p (initially a)] in {b/LEN,c/SEQ,d/CMD,e/ROOM,f/DEV,g/VAL,h/CRC}
+    \node[f,fill=PaleT,minimum width=26mm,right=0mm of \p] (\n) {\t};
+  \node[f,fill=Pale,minimum width=24mm,right=0mm of h] {EOF\\BB};
+\end{tikzpicture}\\[5mm]
+{\large\bfseries\color{BK} 1 + 7×2 + 1 = 16 byte}\\[5mm]
+\raggedright
+\begin{itemize}
+  \item \textbf{Hamming(7,4)} trên từng nibble: tự sửa lỗi 1 bit; codeword luôn $\le$ \texttt{0x7F}.
+  \item \textbf{CRC-8} (đa thức \texttt{0x07}) phát hiện lỗi nhiều bit $\rightarrow$ bỏ frame.
+  \item \textbf{ACK + SEQ}: chờ 1 s, gửi lại tối đa 3 lần.
+  \item \textbf{Phát hiện khi test}: EOF cũ \texttt{0x55} trùng codeword hợp lệ $\rightarrow$ đổi sang \texttt{0xBB} (bit 7 = 1).
+\end{itemize}
+\vspace{4mm}
+{\small
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Kiểm thử vét cạn trên PC & Kết quả \\
+\midrule
+Sửa lỗi 1 bit ở mức byte & \textbf{3.584/3.584} \\
+Sửa lỗi 1 bit trong frame & \textbf{98/98} \\
+Phát hiện lỗi 2 bit cùng nibble & \textbf{294/294} \\
+\bottomrule
+\end{tabularx}}
+\end{pbox}
+
+\begin{pbox}{5. Bảo mật AES-128-CBC}
+\begin{itemize}
+  \item IV ngẫu nhiên 16 byte (\texttt{esp\_random}) mỗi 5 giây, đệm PKCS\#7.
+  \item \texttt{enc\_payload = Base64(IV || ciphertext)} gửi kèm telemetry.
+  \item Giải mã khớp 100\,\% trên \textbf{C++, Python, JavaScript, C\#}.
+\end{itemize}
+\includegraphics[width=\linewidth]{graphics/07-webapp-aes128-verified.png}\\[3mm]
+{\footnotesize\color{Warn}Hạn chế: 8 giá trị rõ vẫn gửi song song để Rule Chain đọc được; hướng khắc phục là MQTT/TLS + AES-GCM và xử lý luật tại Gateway.}
+\end{pbox}
+
+\begin{pbox}{6. CoreIoT: dashboard và 5 luật}
+\includegraphics[width=\linewidth]{graphics/02-coreiot-dashboard-top.png}\\[4mm]
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}lX@{}}
+R1 & Gas $>$ 60\,\% $\rightarrow$ cảnh báo, tắt bếp \\
+R2 & Khách $>$ 30\,°C $\rightarrow$ cảnh báo, bật AC \\
+R3 & Tủ lạnh $>$ 8\,°C $\rightarrow$ cảnh báo \\
+R4/R5 & Có người ở WC $\rightarrow$ bật đèn, tự tắt sau 30 s \\
+\end{tabularx}}\\[3mm]
+{\small R1, R2 chỉ gửi RPC khi thiết bị chưa ở trạng thái đích, tránh gửi lặp mỗi 5 giây.}
+\end{pbox}
+\end{minipage}\hfill
+%
+\begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
+\begin{pbox}{7. Ứng dụng người dùng}
+\includegraphics[width=\linewidth]{graphics/05-webapp-dashboard-top.png}\\[3mm]
+{\small\textbf{Web App}: 6 phòng, 18 công tắc, bếp 0--9, AC 16--30\,°C, lò 16--250\,°C, cảnh báo, giải mã AES. Proxy Python tránh CORS; polling 2,5 s có chống ``nhảy'' trạng thái.}\\[6mm]
+\includegraphics[width=\linewidth]{graphics/khach-app.jpg}\\[3mm]
+{\small\textbf{Mobile 3D (Unity 6)}: căn hộ 3D, chạm vào đồ vật để điều khiển, quạt quay, đèn phát sáng; build Android APK và iOS qua GitHub Actions.}
+\end{pbox}
+
+\begin{pbox}{8. Kết quả kiểm thử tích hợp}
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}lXl@{}}
+\toprule
+TC & Nội dung & KQ \\
+\midrule
+1--3 & Đèn, AC 25\,°C, bếp mức 9 & Đạt \\
+4 & R1 gas tắt bếp & Đạt$^*$ \\
+5 & R2 tự bật AC, không gửi lặp & Đạt \\
+6 & R4 đèn WC tự tắt 30 s & Đạt$^*$ \\
+7 & Giải mã AES trên Web App & Đạt \\
+8 & Chèn lỗi 1 bit / 2 bit UART & Đạt \\
+9 & 5 RPC đồng thời, giữ 17 s & Đạt \\
+10 & Build Mobile Android/iOS & Đạt \\
+\bottomrule
+\end{tabularx}\\[2mm]
+{\footnotesize $^*$ bằng chứng trong video demo; còn lại có log chạy live.}}\\[5mm]
+\begin{minipage}[t]{0.48\linewidth}\metric{5/5}{RPC đồng thời thành công}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\metric{3,9--7,9 s}{trễ khi 5 lệnh xếp hàng}\end{minipage}
+\end{pbox}
+
+\begin{pbox}{9. Kết luận và hướng phát triển}
+\begin{itemize}
+  \item Hoàn thiện chuỗi IoT từ phần cứng mô phỏng tới đám mây và ứng dụng.
+  \item Kiểm thử phát hiện và sửa 2 lỗi thiết kế: EOF trùng codeword; trạng thái bị hoàn nguyên (sửa bằng hàng đợi RPC 16 ô).
+  \item \textbf{Tiếp theo}: 2 vi điều khiển thật, relay cách ly 220 V, MQ-2, MQTT/TLS + AES-GCM, OTA.
+\end{itemize}
+\end{pbox}
+\end{minipage}
+
+\end{document}

@@ -1,0 +1,96 @@
+\changetocdepth {2}
+\babel@toc {vietnamese}{}\relax 
+\babel@toc {vietnamese}{}\relax 
+\contentsline {chapter}{Lời cam đoan}{i}{section*.1}%
+\contentsline {chapter}{Lời cảm ơn}{ii}{section*.2}%
+\contentsline {chapter}{Tóm tắt}{iii}{section*.3}%
+\contentsline {chapter}{M\d {u}c l\d {u}c}{iv}{chapter*.4}%
+\contentsline {chapter}{Danh s\'ach b\h {a}ng}{viii}{chapter*.5}%
+\contentsline {chapter}{Danh s\'ach h\`inh v\~e}{ix}{chapter*.6}%
+\contentsline {chapter}{\chapternumberline {1}Giới thiệu đề tài}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Bối cảnh}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Mục tiêu}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Phạm vi và giới hạn}{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Định nghĩa thuật ngữ}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Các giải pháp liên quan}{3}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Cấu trúc báo cáo}{3}{section.1.6}%
+\contentsline {chapter}{\chapternumberline {2}Cơ sở lý thuyết và đặc tả hệ thống}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Phương pháp thực hiện}{5}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Cơ sở lý thuyết}{5}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}ESP32 và FreeRTOS}{5}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}PCA9685 và PWM 12 bit}{6}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Mã Hamming(7,4)}{6}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}CRC-8}{6}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.5}AES-128 chế độ CBC}{6}{subsection.2.2.5}%
+\contentsline {subsection}{\numberline {2.2.6}MQTT và mô hình thiết bị của CoreIoT}{7}{subsection.2.2.6}%
+\contentsline {section}{\numberline {2.3}Yêu cầu hệ thống}{7}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Yêu cầu chức năng}{7}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Yêu cầu phi chức năng}{8}{subsection.2.3.2}%
+\contentsline {section}{\numberline {2.4}Đặc tả chung (contract v1.2)}{8}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Mã phòng và mã thiết bị}{8}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Telemetry, thuộc tính và RPC}{8}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Thông số thời gian}{9}{subsection.2.4.3}%
+\contentsline {chapter}{\chapternumberline {3}Thiết kế và hiện thực hệ thống}{10}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Kiến trúc tổng thể}{10}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Thiết kế phần cứng}{11}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Sơ đồ mô phỏng trên Wokwi}{11}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Phân bổ chân ESP32}{12}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Phân miền nguồn}{13}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Tính toán PWM}{13}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Ánh xạ thiết bị thật sang linh kiện mô phỏng}{14}{subsection.3.2.5}%
+\contentsline {section}{\numberline {3.3}Thiết kế firmware}{15}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Tổ chức mã nguồn}{15}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Hai tác vụ FreeRTOS}{15}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}End Device}{16}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Gateway và hàng đợi RPC}{16}{subsection.3.3.4}%
+\contentsline {section}{\numberline {3.4}Giao thức UART tin cậy}{17}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Cấu trúc frame}{17}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Hai thay đổi so với bản đặc tả ban đầu}{17}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Xử lý lỗi hai lớp và gửi lại}{17}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Bảo mật dữ liệu bằng AES-128}{18}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Thiết kế}{18}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Lựa chọn phạm vi mã hóa}{18}{subsection.3.5.2}%
+\contentsline {section}{\numberline {3.6}Cấu hình CoreIoT}{19}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Thiết bị, khách hàng và phân quyền}{19}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Dashboard 6 phòng}{19}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Rule Chain: 5 luật tự động}{20}{subsection.3.6.3}%
+\contentsline {section}{\numberline {3.7}Ứng dụng người dùng}{20}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Web App}{20}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Ứng dụng di động 3D (Unity 6)}{21}{subsection.3.7.2}%
+\contentsline {chapter}{\chapternumberline {4}Kiểm thử và đánh giá}{23}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Kế hoạch kiểm thử}{23}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Kết quả unit test}{24}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Kết quả kiểm thử tích hợp}{24}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Đánh giá}{26}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}So với yêu cầu}{26}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Về độ trễ}{26}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Hạn chế}{27}{subsection.4.4.3}%
+\contentsline {section}{\numberline {4.5}Kết luận}{27}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Hướng phát triển}{27}{section.4.6}%
+\contentsline {chapter}{\chapternumberline {5}Tổ chức thực hiện và quản lý nhóm}{29}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Thành viên và phân công nhiệm vụ}{29}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Tiến độ thực hiện}{31}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Họp nhóm}{31}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Video demo và sản phẩm nộp}{32}{section.5.4}%
+\contentsline {chapter}{T\`ai li\d \ecircumflex u tham kh\h {a}o}{33}{chapter*.34}%
+\contentsline {appendix}{\chapternumberline {A}Tài liệu thiết kế chi tiết}{35}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Bảng ánh xạ đầy đủ 18 đầu ra}{35}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Bảng đầu vào cảm biến}{36}{section.A.2}%
+\contentsline {section}{\numberline {A.3}API thư viện frame}{36}{section.A.3}%
+\contentsline {section}{\numberline {A.4}Lịch sử phiên bản contract}{37}{section.A.4}%
+\contentsline {appendix}{\chapternumberline {B}Kịch bản và log kiểm thử}{38}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Kịch bản kiểm thử tích hợp}{38}{section.B.1}%
+\contentsline {section}{\numberline {B.2}Log unit test thư viện frame}{39}{section.B.2}%
+\contentsline {section}{\numberline {B.3}Log unit test thư viện AES}{39}{section.B.3}%
+\contentsline {section}{\numberline {B.4}Log self-test trên Wokwi}{39}{section.B.4}%
+\contentsline {section}{\numberline {B.5}Log luật R2 (TC5)}{40}{section.B.5}%
+\contentsline {section}{\numberline {B.6}Log 5 RPC đồng thời (TC9)}{40}{section.B.6}%
+\contentsline {section}{\numberline {B.7}Giải mã AES trên Web App (TC7)}{40}{section.B.7}%
+\contentsline {appendix}{\chapternumberline {C}Biên bản họp nhóm}{42}{appendix.C}%
+\contentsline {section}{\numberline {C.1}Buổi họp 1 -- 27/10/2026}{42}{section.C.1}%
+\contentsline {section}{\numberline {C.2}Buổi họp 2 -- 03/11/2026}{43}{section.C.2}%
+\contentsline {section}{\numberline {C.3}Buổi họp 3 -- 10/11/2026}{43}{section.C.3}%
+\contentsline {section}{\numberline {C.4}Buổi họp 4 -- 17/11/2026}{44}{section.C.4}%
+\contentsline {section}{\numberline {C.5}Buổi họp 5 -- 24/11/2026}{44}{section.C.5}%
+\contentsline {section}{\numberline {C.6}Buổi họp 6 -- 01/12/2026}{45}{section.C.6}%
+\contentsline {section}{\numberline {C.7}Buổi họp 7 -- 08/12/2026}{45}{section.C.7}%

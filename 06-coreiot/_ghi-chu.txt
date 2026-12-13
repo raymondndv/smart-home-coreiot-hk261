@@ -1,0 +1,1 @@
+Anh chup dashboard, rule, danh sach attribute tren CoreIoT. KHONG dua Access Token len day.

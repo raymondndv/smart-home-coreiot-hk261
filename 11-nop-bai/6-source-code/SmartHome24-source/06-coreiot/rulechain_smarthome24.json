@@ -1,0 +1,267 @@
+{
+  "ruleChain": {
+    "name": "SmartHome 24 - 5 Rules (R1-R5)",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": true,
+    "configuration": null,
+    "additionalInfo": {
+      "description": "5 automated rules for SmartHome-01 (Contract v1.0): R1 Gas>60, R2 Temp>30, R3 Fridge>8, R4 WC1 30s, R5 WC2 30s"
+    }
+  },
+  "metadata": {
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetAttributesNode",
+        "name": "Fetch Device States (Anti-Spam)",
+        "debugMode": false,
+        "configuration": {
+          "tellFailureIfAbsent": false,
+          "clientAttributeNames": ["kitchen_stove", "living_ac", "wc1_light", "wc2_light"],
+          "sharedAttributeNames": [],
+          "serverAttributeNames": [],
+          "latestTsKeyNames": [],
+          "getLatestValueWithTs": false
+        },
+        "additionalInfo": { "layoutX": 260, "layoutY": 240 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "R1 Check: kitchen_gas > 60",
+        "debugMode": true,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "return msg.kitchen_gas != null && msg.kitchen_gas > 60;"
+        },
+        "additionalInfo": { "layoutX": 540, "layoutY": 80 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "R1 Alarm: Gas bep cao",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "Gas bếp cao",
+          "severity": "CRITICAL",
+          "propagate": true,
+          "useMessageAlarmData": false,
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildTbel": "return {gas: msg.kitchen_gas};"
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 40 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "R1 Anti-Spam: Stove is ON",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "return metadata.cs_kitchen_stove == '1' || metadata.cs_kitchen_stove == 1;"
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 120 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "R1 Build RPC: Stove OFF",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "var rpc = {method: 'setDevice', params: {room: 3, dev: 6, value: 0}}; return {msg: rpc, metadata: metadata, msgType: 'RPC_CALL_FROM_SERVER_TO_DEVICE'};"
+        },
+        "additionalInfo": { "layoutX": 1080, "layoutY": 120 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "R2 Check: living_temp > 30",
+        "debugMode": true,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "return msg.living_temp != null && msg.living_temp > 30;"
+        },
+        "additionalInfo": { "layoutX": 540, "layoutY": 220 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "R2 Alarm: Nhiet do khach cao",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "Nhiệt độ khách cao",
+          "severity": "MAJOR",
+          "propagate": true,
+          "useMessageAlarmData": false,
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildTbel": "return {temp: msg.living_temp};"
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 190 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "R2 Anti-Spam: AC is OFF",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "return metadata.cs_living_ac == null || metadata.cs_living_ac == '0' || metadata.cs_living_ac == 0;"
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 260 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "R2 Build RPC: Living AC ON",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "var rpc = {method: 'setDevice', params: {room: 0, dev: 2, value: 1}}; return {msg: rpc, metadata: metadata, msgType: 'RPC_CALL_FROM_SERVER_TO_DEVICE'};"
+        },
+        "additionalInfo": { "layoutX": 1080, "layoutY": 260 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "R3 Check: fridge_temp > 8",
+        "debugMode": true,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "return msg.fridge_temp != null && msg.fridge_temp > 8;"
+        },
+        "additionalInfo": { "layoutX": 540, "layoutY": 340 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "R3 Alarm: Tu lanh nong",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "Tủ lạnh nóng",
+          "severity": "WARNING",
+          "propagate": true,
+          "useMessageAlarmData": false,
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildTbel": "return {fridge_temp: msg.fridge_temp};"
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 340 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "R4 Check: wc1_motion == 1",
+        "debugMode": true,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "return msg.wc1_motion != null && msg.wc1_motion == 1;"
+        },
+        "additionalInfo": { "layoutX": 540, "layoutY": 440 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "R4 Build RPC: WC1 Light ON",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "var rpc = {method: 'setDevice', params: {room: 4, dev: 9, value: 1}}; return {msg: rpc, metadata: metadata, msgType: 'RPC_CALL_FROM_SERVER_TO_DEVICE'};"
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 410 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.delay.TbMsgDelayNode",
+        "name": "R4 Delay 30s (WC1 Auto-OFF)",
+        "debugMode": false,
+        "configuration": {
+          "useMetadataPeriodInSecondsPatterns": false,
+          "periodInSeconds": 30,
+          "maxPendingMsgs": 100
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 480 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "R4 Build RPC: WC1 Light OFF",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "var rpc = {method: 'setDevice', params: {room: 4, dev: 9, value: 0}}; return {msg: rpc, metadata: metadata, msgType: 'RPC_CALL_FROM_SERVER_TO_DEVICE'};"
+        },
+        "additionalInfo": { "layoutX": 1080, "layoutY": 480 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "R5 Check: wc2_motion == 1",
+        "debugMode": true,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "return msg.wc2_motion != null && msg.wc2_motion == 1;"
+        },
+        "additionalInfo": { "layoutX": 540, "layoutY": 580 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "R5 Build RPC: WC2 Light ON",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "var rpc = {method: 'setDevice', params: {room: 5, dev: 9, value: 1}}; return {msg: rpc, metadata: metadata, msgType: 'RPC_CALL_FROM_SERVER_TO_DEVICE'};"
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 550 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.delay.TbMsgDelayNode",
+        "name": "R5 Delay 30s (WC2 Auto-OFF)",
+        "debugMode": false,
+        "configuration": {
+          "useMetadataPeriodInSecondsPatterns": false,
+          "periodInSeconds": 30,
+          "maxPendingMsgs": 100
+        },
+        "additionalInfo": { "layoutX": 820, "layoutY": 620 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "R5 Build RPC: WC2 Light OFF",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "tbelScript": "var rpc = {method: 'setDevice', params: {room: 5, dev: 9, value: 0}}; return {msg: rpc, metadata: metadata, msgType: 'RPC_CALL_FROM_SERVER_TO_DEVICE'};"
+        },
+        "additionalInfo": { "layoutX": 1080, "layoutY": 620 }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.rpc.TbSendRPCRequestNode",
+        "name": "Send RPC setDevice to ESP32",
+        "debugMode": true,
+        "configuration": {
+          "timeoutInSeconds": 10
+        },
+        "additionalInfo": { "layoutX": 1360, "layoutY": 340 }
+      }
+    ],
+    "connections": [
+      { "fromIndex": 0, "toIndex": 1,  "type": "Success" },
+      { "fromIndex": 0, "toIndex": 5,  "type": "Success" },
+      { "fromIndex": 0, "toIndex": 9,  "type": "Success" },
+      { "fromIndex": 0, "toIndex": 11, "type": "Success" },
+      { "fromIndex": 0, "toIndex": 15, "type": "Success" },
+
+      { "fromIndex": 1, "toIndex": 2,  "type": "True" },
+      { "fromIndex": 1, "toIndex": 3,  "type": "True" },
+      { "fromIndex": 3, "toIndex": 4,  "type": "True" },
+      { "fromIndex": 4, "toIndex": 19, "type": "Success" },
+
+      { "fromIndex": 5, "toIndex": 6,  "type": "True" },
+      { "fromIndex": 5, "toIndex": 7,  "type": "True" },
+      { "fromIndex": 7, "toIndex": 8,  "type": "True" },
+      { "fromIndex": 8, "toIndex": 19, "type": "Success" },
+
+      { "fromIndex": 9, "toIndex": 10, "type": "True" },
+
+      { "fromIndex": 11, "toIndex": 12, "type": "True" },
+      { "fromIndex": 11, "toIndex": 13, "type": "True" },
+      { "fromIndex": 12, "toIndex": 19, "type": "Success" },
+      { "fromIndex": 13, "toIndex": 14, "type": "Success" },
+      { "fromIndex": 14, "toIndex": 19, "type": "Success" },
+
+      { "fromIndex": 15, "toIndex": 16, "type": "True" },
+      { "fromIndex": 15, "toIndex": 17, "type": "True" },
+      { "fromIndex": 16, "toIndex": 19, "type": "Success" },
+      { "fromIndex": 17, "toIndex": 18, "type": "Success" },
+      { "fromIndex": 18, "toIndex": 19, "type": "Success" }
+    ],
+    "ruleChainConnections": null
+  }
+}

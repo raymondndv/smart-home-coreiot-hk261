@@ -1,0 +1,153 @@
+{
+  "title": "SmartHome 24 - 6 Rooms Dashboard",
+  "configuration": {
+    "description": "Dashboard 6 phong (living, bed1, bed2, kitchen, wc1, wc2) - BTL He thong nhung Nhom 24",
+    "widgets": {
+      "w_sensors_chart": {
+        "type": "timeseries",
+        "sizeX": 12,
+        "sizeY": 7,
+        "row": 0,
+        "col": 0,
+        "config": {
+          "title": "Biểu đồ Nhiệt độ, Độ ẩm & Khí gas",
+          "showTitle": true,
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "alias_smarthome01",
+              "dataKeys": [
+                { "name": "living_temp", "type": "timeseries", "label": "Nhiệt độ Khách (°C)", "color": "#ef4444" },
+                { "name": "living_hum",  "type": "timeseries", "label": "Độ ẩm Khách (%)",    "color": "#38bdf8" },
+                { "name": "kitchen_gas", "type": "timeseries", "label": "Khí gas Bếp (%)",    "color": "#f59e0b" },
+                { "name": "fridge_temp", "type": "timeseries", "label": "Tủ lạnh (°C)",       "color": "#22c55e" }
+              ]
+            }
+          ],
+          "timewindow": { "realtime": { "timewindowMs": 300000 } }
+        },
+        "typeFullFqn": "system.charts.basic_timeseries"
+      },
+      "w_lux_chart": {
+        "type": "timeseries",
+        "sizeX": 12,
+        "sizeY": 7,
+        "row": 0,
+        "col": 12,
+        "config": {
+          "title": "Biểu đồ Độ sáng Phòng ngủ 1 & 2 (%)",
+          "showTitle": true,
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "alias_smarthome01",
+              "dataKeys": [
+                { "name": "bed1_lux", "type": "timeseries", "label": "Ánh sáng Ngủ 1 (%)", "color": "#a855f7" },
+                { "name": "bed2_lux", "type": "timeseries", "label": "Ánh sáng Ngủ 2 (%)", "color": "#eab308" }
+              ]
+            }
+          ],
+          "timewindow": { "realtime": { "timewindowMs": 300000 } }
+        },
+        "typeFullFqn": "system.charts.basic_timeseries"
+      },
+      "w_attrs_table": {
+        "type": "latest",
+        "sizeX": 14,
+        "sizeY": 8,
+        "row": 7,
+        "col": 0,
+        "config": {
+          "title": "Trạng thái 18 thiết bị (23 Attributes thật từ End Device)",
+          "showTitle": true,
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "alias_smarthome01",
+              "dataKeys": [
+                { "name": "living_tv", "type": "attribute", "label": "Khách TV" },
+                { "name": "living_ac", "type": "attribute", "label": "Khách AC" },
+                { "name": "living_ac_set", "type": "attribute", "label": "Khách AC °C" },
+                { "name": "living_fan", "type": "attribute", "label": "Khách Quạt" },
+                { "name": "living_light1", "type": "attribute", "label": "Khách Đèn 1" },
+                { "name": "living_light2", "type": "attribute", "label": "Khách Đèn 2" },
+                { "name": "bed1_ac", "type": "attribute", "label": "Ngủ 1 AC" },
+                { "name": "bed1_ac_set", "type": "attribute", "label": "Ngủ 1 AC °C" },
+                { "name": "bed1_fan", "type": "attribute", "label": "Ngủ 1 Quạt" },
+                { "name": "bed1_tv", "type": "attribute", "label": "Ngủ 1 TV" },
+                { "name": "bed1_light", "type": "attribute", "label": "Ngủ 1 Đèn" },
+                { "name": "bed2_ac", "type": "attribute", "label": "Ngủ 2 AC" },
+                { "name": "bed2_ac_set", "type": "attribute", "label": "Ngủ 2 AC °C" },
+                { "name": "bed2_fan", "type": "attribute", "label": "Ngủ 2 Quạt" },
+                { "name": "bed2_tv", "type": "attribute", "label": "Ngủ 2 TV" },
+                { "name": "bed2_light", "type": "attribute", "label": "Ngủ 2 Đèn" },
+                { "name": "kitchen_stove", "type": "attribute", "label": "Bếp điện" },
+                { "name": "kitchen_stove_level", "type": "attribute", "label": "Mức bếp (0-9)" },
+                { "name": "kitchen_oven", "type": "attribute", "label": "Lò nướng" },
+                { "name": "kitchen_oven_set", "type": "attribute", "label": "Lò nướng °C" },
+                { "name": "kitchen_fridge", "type": "attribute", "label": "Tủ lạnh" },
+                { "name": "wc1_light", "type": "attribute", "label": "Đèn WC 1" },
+                { "name": "wc2_light", "type": "attribute", "label": "Đèn WC 2" }
+              ]
+            }
+          ]
+        },
+        "typeFullFqn": "system.cards.attributes_card"
+      },
+      "w_alarms": {
+        "type": "alarm",
+        "sizeX": 10,
+        "sizeY": 8,
+        "row": 7,
+        "col": 14,
+        "config": {
+          "title": "Bảng Cảnh báo (R1 Gas, R2 Nhiệt độ, R3 Tủ lạnh)",
+          "showTitle": true,
+          "alarmSource": {
+            "type": "entity",
+            "entityAliasId": "alias_smarthome01",
+            "dataKeys": [
+              { "name": "createdTime", "type": "alarm", "label": "Thời gian" },
+              { "name": "type", "type": "alarm", "label": "Loại cảnh báo" },
+              { "name": "severity", "type": "alarm", "label": "Mức độ" },
+              { "name": "status", "type": "alarm", "label": "Trạng thái" }
+            ]
+          }
+        },
+        "typeFullFqn": "system.alarm_widgets.alarms_table"
+      }
+    },
+    "states": {
+      "default": {
+        "name": "SmartHome 24",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "w_sensors_chart": { "sizeX": 12, "sizeY": 7, "row": 0, "col": 0 },
+              "w_lux_chart":     { "sizeX": 12, "sizeY": 7, "row": 0, "col": 12 },
+              "w_attrs_table":   { "sizeX": 14, "sizeY": 8, "row": 7, "col": 0 },
+              "w_alarms":        { "sizeX": 10, "sizeY": 8, "row": 7, "col": 14 }
+            },
+            "gridSettings": { "columns": 24, "margin": 10 }
+          }
+        }
+      }
+    },
+    "entityAliases": {
+      "alias_smarthome01": {
+        "id": "alias_smarthome01",
+        "alias": "SmartHome-01",
+        "filter": {
+          "type": "singleEntity",
+          "resolveMultiple": false,
+          "singleEntity": {
+            "entityType": "DEVICE",
+            "id": "50756140-d1e2-11f1-9298-f795494fee72"
+          }
+        }
+      }
+    },
+    "settings": { "stateControllerId": "entity", "showTitle": true, "showDashboardsSelect": true }
+  }
+}

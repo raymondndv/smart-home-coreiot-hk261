@@ -1,0 +1,119 @@
+\chapter{Kiểm thử và đánh giá}
+\label{chap:eval}
+
+\section{Kế hoạch kiểm thử}
+Nhóm kiểm thử theo ba mức:
+\begin{enumerate}
+  \item Unit test trên PC: thư viện \texttt{frame\_ecc} và \texttt{crypto\_aes} biên dịch bằng \texttt{g++ -O2 -Wall} và chạy vét cạn.
+  \item Tự kiểm tra lúc khởi động (self-test) trên Wokwi: Gateway gửi 5 lệnh qua UART, trong đó cố ý chèn lỗi 1 bit và 2 bit để kiểm tra Hamming, CRC và gửi lại.
+  \item Kiểm thử tích hợp TC1--TC10 trên hệ thống thật (Wokwi, CoreIoT, Web App, Mobile), có script Python \texttt{test\_e2e\_coreiot.py} để bắn RPC song song.
+\end{enumerate}
+Kịch bản chi tiết và log đầy đủ ở Phụ lục~\ref{app:test}.
+
+\section{Kết quả unit test}
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả unit test thư viện frame và AES trên PC}
+  \label{tab:unit}
+  \small
+  \begin{tabularx}{\linewidth}{|L|r|r|}
+    \hline
+    Bài kiểm thử & Số mẫu & Kết quả \\ \hline
+    Hamming(7,4): mã hóa/giải mã sạch 256 giá trị byte & 256 & 256/256 \\ \hline
+    Hamming(7,4): lật 1 bit ở mọi vị trí (7 bit $\times$ 2 nibble $\times$ 256) & 3.584 & 3.584/3.584 \\ \hline
+    Bit~7 của mọi codeword bằng 0 (không trùng SOF/EOF) & 256 & 256/256 \\ \hline
+    Frame 16 byte: lật 1 bit ở 14 byte dữ liệu (14 $\times$ 7 bit) & 98 & 98/98 sửa đúng \\ \hline
+    Frame 16 byte: lật 2 bit trong cùng nibble & 294 & 294/294 bị loại \\ \hline
+    Parser dạng luồng có byte rác chen giữa và 1 bit lỗi & 2 frame & 2/2 (1 frame được sửa) \\ \hline
+    AES-128: vector chuẩn FIPS-197 Appendix B & 1 & khớp \\ \hline
+    Hai IV khác nhau cho cùng bản rõ $\rightarrow$ hai bản mã khác nhau & 2 & đạt \\ \hline
+    Mã hóa rồi giải mã CBC + PKCS\#7 trả lại đúng JSON & 1 & đạt \\ \hline
+    Giải mã chéo: C++ $\rightarrow$ Python (PyCryptodome) & nhiều IV & khớp 100\,\% \\ \hline
+    Giải mã chéo: C++ $\rightarrow$ JavaScript (Web Crypto API) & live & khớp 100\,\% \\ \hline
+    Giải mã chéo: ESP32 $\rightarrow$ Unity C\# (\texttt{Aes128Helper}) & gói thật & khớp 100\,\% \\ \hline
+  \end{tabularx}
+\end{table}
+
+Kết quả 294/294 lỗi 2 bit cùng nibble bị loại khẳng định vai trò của CRC-8: trong các trường hợp này Hamming ``sửa'' nhầm sang một nibble khác, và chỉ có lớp CRC mới phát hiện được.
+
+\section{Kết quả kiểm thử tích hợp}
+\label{sec:integration}
+
+\begin{longtable}{|p{1.0cm}|p{3.6cm}|p{6.3cm}|p{2.3cm}|}
+  \caption{Kết quả 10 kịch bản kiểm thử tích hợp}\label{tab:tc}\\
+  \hline
+  Mã & Kịch bản & Kết quả quan sát & Trạng thái \\ \hline
+  \endfirsthead
+  \hline
+  Mã & Kịch bản & Kết quả quan sát & Trạng thái \\ \hline
+  \endhead
+  TC1 & Bật đèn 2 phòng khách (room 0, dev 5, value 1) & HTTP 200 \texttt{\{"ok":true\}}; Wokwi \texttt{SEQ=6 ACK=0x00}; dashboard cập nhật & Đạt (live) \\ \hline
+  TC2 & Cài AC phòng ngủ 1 = 25\,°C (dev 10) & HTTP 200; \texttt{SEQ=7 ACK=0x00}; \texttt{bed1\_ac\_set = 25} & Đạt (live) \\ \hline
+  TC3 & Bếp điện mức 9 (dev 6) & HTTP 200; \texttt{SEQ=8 ACK=0x00}; LED đỏ sáng tối đa; \texttt{kitchen\_stove = 1}, \texttt{level = 9} & Đạt (live) \\ \hline
+  TC4 & R1: gas $>$ 60\,\% khi bếp bật & Video demo (1:56--2:16): bếp mức 5, vặn gas lên 77\,\%; Web App và CoreIoT báo ``Gas bếp cao'', bếp tự về 0 & Đạt (video) \\ \hline
+  TC5 & R2: kéo BME280 từ 26,5 lên 35,5\,°C & Alarm MAJOR ``Nhiệt độ khách cao''; CoreIoT tự gửi RPC bật AC (\texttt{SEQ=9 ACK=0x00}); các chu kỳ sau không gửi lặp & Đạt (live) \\ \hline
+  TC6 & R4/R5: nhấn nút WC1 & Video demo (2:17--2:41): nhấn nút WC1, đèn sáng ngay; sau 30\,s đèn tự tắt trên Wokwi và Web App & Đạt (video) \\ \hline
+  TC7 & Bắt gói MQTT và giải mã trên Web App & \texttt{enc\_payload} 128 ký tự Base64, IV đổi mỗi 5\,s; Web App báo ``AES-128 Verified'', JSON khớp & Đạt (live) \\ \hline
+  TC8 & Chèn lỗi bit trên UART & 1 bit ở \texttt{SEQ=1}: Hamming sửa, ACK \texttt{0x00}; 2 bit ở \texttt{SEQ=5}: CRC loại, timeout lần 1, gửi lại lần 2 thành công & Đạt (live) \\ \hline
+  TC9 & 5 RPC đồng thời, theo dõi 17\,s & 5/5 HTTP 200; độ trễ 3,9--7,9\,s; sau 2\,s và 17\,s cả 5 thiết bị vẫn bật & Đạt (live) \\ \hline
+  TC10 & Build Mobile 3D Android/iOS & Biên dịch 0 lỗi/0 cảnh báo; APK build thành công; Xcode project xuất thành công và đẩy lên CI & Đạt \\ \hline
+\end{longtable}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{graphics/04-coreiot-device-telemetry.png}
+  \caption{Telemetry mới nhất trên CoreIoT, gồm trường \texttt{enc\_payload}}
+  \label{fig:telemetry}
+\end{figure}
+
+\section{Đánh giá}
+
+\subsection{So với yêu cầu}
+\begin{table}[H]
+  \centering
+  \caption{Đối chiếu yêu cầu chức năng}
+  \label{tab:req-check}
+  \small
+  \begin{tabularx}{\linewidth}{|p{1.0cm}|L|p{2.6cm}|}
+    \hline
+    Mã & Bằng chứng & Mức đạt \\ \hline
+    F1 & 7 đầu vào hiển thị trên dashboard và Web App & Đạt \\ \hline
+    F2 & 18 đầu ra, self-test và TC1--TC3, TC9 & Đạt \\ \hline
+    F3 & Unit test, self-test, TC8 & Đạt \\ \hline
+    F4 & Telemetry 5\,s, TC7 & Đạt (xem hạn chế 1) \\ \hline
+    F5 & Thuộc tính chỉ cập nhật sau ACK; TC1--TC3 & Đạt \\ \hline
+    F6 & Dashboard 6 phòng (Hình~\ref{fig:dash}) & Đạt \\ \hline
+    F7 & R2 có log live (TC5); R1, R4 có trong video demo (TC4, TC6) & Đạt \\ \hline
+    F8 & Web App và Mobile 3D & Đạt, vượt yêu cầu \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Về độ trễ}
+Với lệnh đơn, LED trên Wokwi đổi trạng thái trong khoảng 2 giây như yêu cầu.
+Khi gửi 5 lệnh cùng lúc, độ trễ tăng lên 3,9--7,9 giây vì hàng đợi xử lý tuần tự: mỗi lệnh phải đi qua MQTT, UART, chờ ACK và cập nhật thuộc tính trước khi lệnh tiếp theo được gửi.
+Nhóm chọn xử lý tuần tự để đảm bảo đúng thứ tự và đúng ACK; đổi lại, thao tác hàng loạt chậm hơn.
+
+\subsection{Hạn chế}
+\begin{enumerate}
+  \item Bản rõ đi song song bản mã: 8 giá trị cảm biến vẫn gửi dạng rõ để Rule Chain đọc được, nên AES chưa che giấu hoàn toàn dữ liệu. MQTT dùng cổng 1883 không TLS nên token thiết bị cũng đi dạng rõ.
+  \item Bằng chứng của R1, R3, R4/R5: R1 và R4 được ghi lại trong video demo nhưng chưa có log Serial lưu kèm như R2; R3 (tủ lạnh) và R5 (WC2) dùng cùng cấu trúc nút với R2 và R4 nên chưa quay riêng.
+  \item Kênh HTTP dự phòng (quyết định Q6 trong contract) chưa được hiện thực; khi mất MQTT, Gateway chỉ ghi log cục bộ.
+  \item Mô phỏng: Wokwi không mô phỏng sụt áp, nhiễu điện và dòng tải thật; thiết kế nguồn ở Chương~\ref{chap:design} mới dừng ở mức tính toán.
+  \item Một ESP32: hai tác vụ chạy trên cùng chip, nên chưa kiểm chứng sai lệch tốc độ baud hay trễ thật giữa hai vi điều khiển.
+\end{enumerate}
+
+\section{Kết luận}
+Nhóm đã xây dựng một hệ thống nhà thông minh IoT hoàn chỉnh từ cảm biến đến ứng dụng:
+phần cứng mô phỏng 6 phòng với 18 đầu ra và 7 đầu vào, hai Custom Chip tự viết, firmware hai tác vụ FreeRTOS, giao thức UART 16 byte có Hamming(7,4), CRC-8, SEQ, ACK và gửi lại, mã hóa AES-128-CBC kiểm chứng trên 4 nền tảng, CoreIoT với dashboard và 5 luật tự động, Web App và ứng dụng Mobile 3D.
+Thư viện frame đạt 100\,\% các bài kiểm thử vét cạn; 10/10 kịch bản tích hợp đạt (8 có log chạy live, 2 có trong video demo).
+Quá trình kiểm thử cũng giúp phát hiện và sửa hai lỗi thiết kế quan trọng: EOF trùng codeword Hamming, và trạng thái thiết bị bị hoàn nguyên do hàng đợi một ô.
+
+\section{Hướng phát triển}
+\label{sec:future}
+\begin{enumerate}
+  \item Bảo mật: chuyển sang MQTT qua TLS (cổng 8883) và AES-GCM để có cả tính bí mật và toàn vẹn; xử lý luật tại Gateway (edge) để bỏ được telemetry dạng rõ; đưa token và khóa ra khỏi mã nguồn (NVS hoặc provisioning).
+  \item Phần cứng thật: tách Gateway sang ESP32 và End Device sang STM32/ESP32 thứ hai, dùng lại nguyên thư viện \texttt{frame\_ecc}; thay LED bằng relay cách ly quang hoặc SSR cho tải 220\,V, bếp dùng Triac và mạch dò điểm không; thay biến trở bằng MQ-2 (qua cầu phân áp 5\,V$\rightarrow$3,3\,V) và BH1750; nút WC bằng PIR hoặc radar.
+  \item Firmware: OTA, UART dùng DMA, kênh HTTP dự phòng.
+  \item Ứng dụng: WebSocket thay polling, lịch hẹn giờ, điều khiển giọng nói tiếng Việt, đo công suất theo phòng.
+\end{enumerate}

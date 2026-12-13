@@ -1,0 +1,14 @@
+\begin{preface}{Tóm tắt}
+  Báo cáo trình bày việc thiết kế và hiện thực một hệ thống nhà thông minh IoT cho căn hộ 6 phòng (phòng khách, 2 phòng ngủ, bếp, 2 WC) với 18 đầu ra chấp hành (15 LED, 3 servo) và 7 đầu vào cảm biến.
+  Phần cứng được mô phỏng trên Wokwi bằng một ESP32 chạy hai tác vụ FreeRTOS: Gateway (Wi-Fi, MQTT, BME280, AES) và End Device (2 bộ PCA9685, DS18B20, biến trở, nút nhấn).
+  Hai tác vụ trao đổi qua UART nối chéo bằng frame cố định 16 byte, mỗi byte được mã hóa Hamming(7,4) và cả frame được bảo vệ bằng CRC-8, kèm cơ chế ACK, số thứ tự (SEQ) và gửi lại tối đa 3 lần.
+  Gateway gửi telemetry lên nền tảng CoreIoT qua MQTT, kèm trường \texttt{enc\_payload} mã hóa AES-128-CBC với IV ngẫu nhiên mỗi chu kỳ.
+  Trên CoreIoT, nhóm xây dựng dashboard 6 phòng, 23 thuộc tính trạng thái, một RPC duy nhất \texttt{setDevice} và Rule Chain gồm 5 luật tự động (R1--R5).
+  Người dùng điều khiển hệ thống qua Web App và ứng dụng di động 3D viết bằng Unity 6.
+
+  Kết quả: thư viện Hamming/CRC sửa đúng 3.584/3.584 lỗi 1 bit ở mức byte, 98/98 ở mức frame và phát hiện 294/294 lỗi 2 bit cùng nibble; chuỗi mã hóa AES giải mã khớp trên 4 nền tảng (C++, Python, JavaScript, C\#).
+  Cả 10 kịch bản kiểm thử tích hợp đều đạt: 8 kịch bản có log chạy trên hệ thống thật, 2 kịch bản luật R1 (gas) và R4 (đèn WC) được ghi lại trong video demo.
+  Thử 5 lệnh RPC đồng thời cho 5/5 thành công với độ trễ 3,9--7,9 giây và trạng thái giữ đúng sau 17 giây.
+
+  \vspace{0.5em}\noindent Từ khóa: ESP32, FreeRTOS, Wokwi, PCA9685, UART, Hamming(7,4), CRC-8, AES-128-CBC, MQTT, CoreIoT, Unity.
+\end{preface}

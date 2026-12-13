@@ -1,0 +1,37 @@
+% 10b. Sơ đồ tuần tự một lệnh RPC
+\begin{frame}{10 \; Luồng một lệnh RPC — từ Web App tới thiết bị và ACK}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+      actor/.style={draw=BKTemplate,fill=BKTemplate,text=white,rounded corners=3pt,minimum width=2.7cm,minimum height=0.72cm,align=center,font=\scriptsize\bfseries},
+      life/.style={draw=Muted!60,dashed,line width=0.5pt},
+      msg/.style={-{Stealth[length=5pt]},line width=0.9pt,draw=BKTemplate},
+      ret/.style={-{Stealth[length=5pt]},line width=0.9pt,draw=Accent,dashed},
+      lab/.style={font=\scriptsize,above=0.5pt,text=Ink},
+      sub/.style={font=\tiny,below=0.5pt,text=Muted},
+      note/.style={draw=Accent,fill=PaleTeal,rounded corners=2pt,font=\scriptsize,align=left,inner sep=3pt}
+    ]
+    \def\xW{0}\def\xC{4.2}\def\xG{8.4}\def\xE{12.6}
+    \node[actor] at (\xW,0) {Web App\[-2pt]{\tiny\mdseries proxy cục bộ :8080}};
+    \node[actor] at (\xC,0) {CoreIoT\[-2pt]{\tiny\mdseries REST API · MQTT broker}};
+    \node[actor] at (\xG,0) {Gateway task\[-2pt]{\tiny\mdseries ESP32 · Core 0}};
+    \node[actor] at (\xE,0) {End Device task\[-2pt]{\tiny\mdseries ESP32 · Core 1}};
+    \foreach \x in {\xW,\xC,\xG,\xE} \draw[life] (\x,-0.4) -- (\x,-5.5);
+    % Lệnh đi xuống
+    \draw[msg] (\xW,-0.95) -- node[lab]{\sn{1}POST /api/plugins/rpc/twoway} node[sub]{\texttt{setDevice\{room, dev, value\}}} (\xC,-0.95);
+    \draw[msg] (\xC,-1.55) -- node[lab]{\sn{2}MQTT rpc/request/\{id\}} (\xG,-1.55);
+    \node[note,anchor=west,text width=3.5cm] at (\xG+0.15,-1.45) {\sn{3}Kiểm tra tham số,\đưa vào FIFO 16 ô};
+    \draw[msg] (\xG,-2.25) -- node[lab]{\sn{4}Frame 16 B · CMD \texttt{0x02} · SEQ $n$} node[sub]{Hamming(7,4) + CRC-8 · 115200 bps} (\xE,-2.25);
+    \node[note,anchor=east,text width=3.6cm] at (\xE-0.15,-3.15) {\sn{5}Giải Hamming, kiểm CRC-8\\sn{6}Thực thi qua I²C → PCA9685};
+    % Chờ ACK / retry
+    \draw[Muted,densely dotted,line width=0.9pt] (\xG-0.1,-2.3) -- (\xG-0.1,-3.9);
+    \node[note,anchor=east,draw=Muted,fill=white,text width=3.3cm] at (\xG-0.25,-3.1) {Chờ ACK $\le$ 1 s; CRC sai $\Rightarrow$ không có ACK $\Rightarrow$ gửi lại cùng SEQ (tối đa 3 lần gửi)};
+    % Phản hồi đi lên
+    \draw[ret] (\xE,-3.95) -- node[lab]{\sn{7}Frame ACK · CMD \texttt{0x03} · \texttt{0x00} = OK} (\xG,-3.95);
+    \draw[ret] (\xG,-4.55) -- node[lab]{\sn{8}rpc/response/\{id\} · \{ok: true\}} node[sub]{+ publish attributes trạng thái mới} (\xC,-4.55);
+    \draw[ret] (\xC,-5.15) -- node[lab]{\sn{9}HTTP 200 · \{ok: true\}} node[sub]{polling 2,5 s cập nhật giao diện} (\xW,-5.15);
+  \end{tikzpicture}%
+  }
+  \par\vspace{0.1cm}
+  \smallnote{Lỗi trả về Web: \texttt{invalid\_param}, \texttt{queue\_full}, ACK lỗi \textbullet\ FIFO xử lý tuần tự \textbullet\ 5 RPC đồng thời: 3,8–7,9 s (TC9)}
+\end{frame}

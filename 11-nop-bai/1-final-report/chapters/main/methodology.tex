@@ -1,0 +1,155 @@
+\chapter{Cơ sở lý thuyết và đặc tả hệ thống}
+\label{chap:method}
+
+\section{Phương pháp thực hiện}
+Nhóm làm việc theo nguyên tắc đặc tả trước, code sau.
+Ngay tuần đầu, trưởng nhóm soạn tài liệu \texttt{contract.md} -- nguồn sự thật duy nhất cho mã phòng, mã thiết bị, chân ESP32, cấu trúc frame, tên telemetry, thuộc tính và RPC.
+Mỗi thành viên sở hữu một nhóm file riêng (Bảng~\ref{tab:ownership} ở Chương~\ref{chap:team}) và chỉ giao tiếp với phần của người khác qua các header và quy ước trong contract.
+Mọi thay đổi contract phải được cả nhóm đồng ý; lịch sử phiên bản đi từ v0.1 (27/10/2026) đến v1.2 (29/11/2026).
+
+Rủi ro lớn nhất được xử lý sớm nhất: tuần 1 dành cho bản thử nghiệm (POC) Custom Chip PCA9685/BME280 trên Wokwi và kiểm tra CORS khi gọi API CoreIoT từ trình duyệt.
+Thư viện frame và AES được viết và kiểm thử trên PC trước, sau đó mới chép vào Wokwi, để lỗi thuật toán không lẫn với lỗi tích hợp.
+
+\section{Cơ sở lý thuyết}
+
+\subsection{ESP32 và FreeRTOS}
+ESP32 là vi điều khiển hai lõi Xtensa LX6 240\,MHz, tích hợp Wi-Fi, 3 bộ UART, 2 bộ I2C và 2 bộ ADC\cite{esp32}.
+Arduino-ESP32 chạy trên FreeRTOS\cite{freertos}, cho phép tạo tác vụ và ghim (pin) vào từng lõi bằng \texttt{xTaskCreatePinnedToCore}.
+Hai điểm phần cứng ảnh hưởng trực tiếp đến thiết kế:
+\begin{itemize}
+  \item Bộ ADC2 không dùng được khi Wi-Fi bật, nên mọi đầu vào analog phải nằm trên ADC1 (GPIO32--39).
+  \item Các chân strapping (GPIO0, 2, 12, 15) và chân SPI Flash (GPIO6--11) phải tránh khi nối nút nhấn hoặc tải.
+\end{itemize}
+
+\subsection{PCA9685 và PWM 12 bit}
+PCA9685 tạo 16 kênh PWM 12 bit (0--4095 tick) từ bộ dao động nội 25\,MHz, dùng một bộ chia tần chung cho cả 16 kênh\cite{pca9685}:
+\begin{equation}
+  \mathrm{PRE\_SCALE} = \operatorname{round}\!\left(\frac{f_{osc}}{4096 \cdot f_{PWM}}\right) - 1
+  = \operatorname{round}\!\left(\frac{25\,\mathrm{MHz}}{4096 \cdot 50\,\mathrm{Hz}}\right) - 1 = 121.
+  \label{eq:prescale}
+\end{equation}
+Ở 50\,Hz, chu kỳ là 20\,ms và mỗi tick dài $\Delta t = 20\,000/4096 \approx 4{,}883\,\mu$s.
+Vì servo bắt buộc chạy ở 50\,Hz và tần số là chung cho cả chip, mọi kênh LED trên cùng board cũng phải chạy 50\,Hz; độ sáng chỉ được điều chỉnh bằng duty cycle.
+
+\subsection{Mã Hamming(7,4)}
+Mã Hamming(7,4)\cite{hamming1950} mã hóa 4 bit dữ liệu $d_1d_2d_3d_4$ thành 7 bit bằng 3 bit chẵn lẻ:
+\begin{equation}
+  p_1 = d_1 \oplus d_2 \oplus d_4,\qquad
+  p_2 = d_1 \oplus d_3 \oplus d_4,\qquad
+  p_3 = d_2 \oplus d_3 \oplus d_4.
+\end{equation}
+Codeword có thứ tự $p_1p_2d_1p_3d_2d_3d_4$.
+Bên nhận tính lại 3 bit hội chứng $s = (s_3 s_2 s_1)_2$; nếu $s \neq 0$ thì $s$ chính là vị trí bit sai (1--7) và chỉ cần đảo bit đó.
+Khoảng cách Hamming tối thiểu bằng 3 nên mã sửa được mọi lỗi 1 bit, nhưng lỗi 2 bit sẽ bị ``sửa'' sang một codeword sai.
+Vì vậy cần thêm một lớp phát hiện lỗi phía trên -- trong đề tài là CRC-8.
+
+Mỗi byte gốc được tách thành hai nibble, mỗi nibble thành một codeword 7 bit lưu trong một byte với bit~7 luôn bằng 0.
+Do đó mọi byte dữ liệu trên đường truyền nằm trong khoảng \texttt{0x00}--\texttt{0x7F}.
+
+\subsection{CRC-8}
+CRC-8 coi chuỗi dữ liệu là một đa thức trên GF(2) và lấy phần dư khi chia cho đa thức sinh $g(x) = x^8 + x^2 + x + 1$ (\texttt{0x07}), giá trị khởi tạo \texttt{0x00}.
+CRC-8 phát hiện mọi lỗi 1 bit, mọi lỗi 2 bit trong khung ngắn và mọi lỗi cụm dài không quá 8 bit\cite{koopman2004}.
+
+\subsection{AES-128 chế độ CBC}
+AES\cite{fips197} là mã khối 128 bit; với khóa 128 bit thuật toán chạy 10 vòng SubBytes, ShiftRows, MixColumns và AddRoundKey.
+Ở chế độ CBC\cite{sp80038a}, mỗi khối bản rõ được XOR với khối mã trước đó trước khi mã hóa; khối đầu tiên XOR với IV:
+\begin{equation}
+  C_0 = E_K(P_0 \oplus IV), \qquad C_i = E_K(P_i \oplus C_{i-1}).
+\end{equation}
+Nhờ IV ngẫu nhiên mới cho mỗi bản tin, cùng một bản rõ sẽ cho ra bản mã khác nhau, nên kẻ nghe lén không suy ra được giá trị lặp lại.
+Bản rõ được đệm theo PKCS\#7\cite{rfc5652} cho đủ bội số 16 byte, kết quả \texttt{IV||ciphertext} được mã hóa Base64\cite{rfc4648} để gửi trong JSON.
+
+\subsection{MQTT và mô hình thiết bị của CoreIoT}
+MQTT\cite{mqtt311} là giao thức publish/subscribe nhẹ chạy trên TCP.
+CoreIoT (dựa trên ThingsBoard\cite{thingsboard}) cung cấp các topic dành cho thiết bị:
+\begin{itemize}
+  \item \texttt{v1/devices/me/telemetry}: gửi chuỗi thời gian (time series) để vẽ biểu đồ và kích hoạt luật;
+  \item \texttt{v1/devices/me/attributes}: gửi thuộc tính phía client (trạng thái thiết bị);
+  \item \texttt{v1/devices/me/rpc/request/+} và \texttt{.../response/\{id\}}: nhận lệnh RPC và trả kết quả.
+\end{itemize}
+Ứng dụng phía người dùng gọi REST API \texttt{/api/plugins/rpc/twoway/\{deviceId\}} để gửi RPC và chờ phản hồi đồng bộ.
+
+\section{Yêu cầu hệ thống}
+
+\subsection{Yêu cầu chức năng}
+\begin{table}[H]
+  \centering
+  \caption{Yêu cầu chức năng}
+  \label{tab:func-req}
+  \small
+  \begin{tabularx}{\linewidth}{|p{1.2cm}|L|}
+    \hline
+    Mã & Yêu cầu \\ \hline
+    F1 & Đọc 7 đầu vào: nhiệt độ/độ ẩm phòng khách (BME280), độ sáng 2 phòng ngủ, khí gas bếp, nhiệt độ tủ lạnh (DS18B20), hiện diện WC1/WC2. \\ \hline
+    F2 & Điều khiển 18 đầu ra (15 LED, 3 servo) qua 2 PCA9685, gồm bật/tắt, mức bếp 0--9, cài nhiệt độ máy lạnh và lò nướng. \\ \hline
+    F3 & Truyền lệnh và dữ liệu giữa Gateway và End Device qua UART có frame, Hamming(7,4), CRC-8, ACK và gửi lại. \\ \hline
+    F4 & Gửi telemetry lên CoreIoT mỗi 5 giây, kèm trường mã hóa AES-128. \\ \hline
+    F5 & Nhận RPC \texttt{setDevice}, thực thi và chỉ cập nhật thuộc tính sau khi End Device xác nhận. \\ \hline
+    F6 & Dashboard 6 phòng: biểu đồ cảm biến, bảng trạng thái, bảng cảnh báo. \\ \hline
+    F7 & 5 luật tự động R1--R5 (gas, nhiệt độ khách, tủ lạnh, đèn WC tự tắt). \\ \hline
+    F8 & Ứng dụng người dùng: đăng nhập, xem 6 phòng, điều khiển, xem cảnh báo, kiểm chứng giải mã AES. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Yêu cầu phi chức năng}
+\begin{itemize}
+  \item Độ trễ: bấm công tắc trên ứng dụng, LED/servo trên Wokwi đổi trạng thái trong khoảng 2 giây với lệnh đơn.
+  \item Tin cậy: lỗi 1 bit trên UART được sửa tại chỗ; lỗi nhiều bit bị loại bỏ và lệnh được gửi lại tối đa 3 lần, timeout ACK 1 giây.
+  \item Nhất quán: trạng thái hiển thị phải là trạng thái do End Device báo về, ứng dụng không tự ghi thuộc tính.
+  \item Bảo mật: dữ liệu cảm biến có bản mã hóa AES-128-CBC với IV mới mỗi lần gửi; token và khóa không đưa vào tài liệu chung.
+\end{itemize}
+
+\section{Đặc tả chung (contract v1.2)}
+\label{sec:contract}
+
+\subsection{Mã phòng và mã thiết bị}
+\begin{table}[H]
+  \centering
+  \caption{Mã phòng (ROOM) và mã thiết bị (DEV)}
+  \label{tab:codes}
+  \small
+  \begin{tabular}{|c|l|l|c|l|l|}
+    \hline
+    ROOM & Phòng & Tiền tố & DEV & Thiết bị & Giá trị \\ \hline
+    0 & Phòng khách & \texttt{living}  & 1 & TV & 0/1 \\ \hline
+    1 & Phòng ngủ 1 & \texttt{bed1}    & 2 & Máy lạnh (nguồn) & 0/1 \\ \hline
+    2 & Phòng ngủ 2 & \texttt{bed2}    & 3 & Quạt (servo) & 0/1 \\ \hline
+    3 & Bếp         & \texttt{kitchen} & 4 & Đèn 1 & 0/1 \\ \hline
+    4 & WC 1        & \texttt{wc1}     & 5 & Đèn 2 (chỉ phòng khách) & 0/1 \\ \hline
+    5 & WC 2        & \texttt{wc2}     & 6 & Bếp điện & 0--9 \\ \hline
+      &             &                  & 7 & Lò nướng (nguồn) & 0/1 \\ \hline
+      &             &                  & 8 & Tủ lạnh & 0/1 \\ \hline
+      &             &                  & 9 & Đèn WC & 0/1 \\ \hline
+      &             &                  & 10 & Cài nhiệt độ máy lạnh & 16--30\,°C \\ \hline
+      &             &                  & 11 & Cài nhiệt độ lò nướng & 16--250\,°C \\ \hline
+  \end{tabular}
+\end{table}
+
+Mã cảm biến dùng trong frame báo cáo (CMD \texttt{0x01}): \texttt{0x11} độ sáng, \texttt{0x12} khí gas, \texttt{0x13} nhiệt độ tủ lạnh (gửi giá trị $T+50$ để biểu diễn nhiệt độ âm trong 1 byte), \texttt{0x14} hiện diện WC.
+BME280 nằm trên bus của Gateway nên không đi qua frame UART.
+
+\subsection{Telemetry, thuộc tính và RPC}
+\begin{itemize}
+  \item Telemetry (8 khóa + 1 khóa mã hóa): \texttt{living\_temp}, \texttt{living\_hum}, \texttt{bed1\_lux}, \texttt{bed2\_lux}, \texttt{kitchen\_gas}, \texttt{fridge\_temp}, \texttt{wc1\_motion}, \texttt{wc2\_motion}, \texttt{enc\_payload}.
+  \item Thuộc tính (23 khóa, quy ước \texttt{<phòng>\_<thiết bị>}): ví dụ \texttt{living\_tv}, \texttt{bed1\_ac\_set}, \texttt{kitchen\_stove\_level}, \texttt{wc2\_light}. Danh sách đầy đủ ở Phụ lục~\ref{app:design}.
+  \item RPC duy nhất \texttt{setDevice} với tham số \texttt{\{"room":r,"dev":d,"value":v\}}. Mọi công tắc trên dashboard, Web App và Mobile App đều gọi RPC này.
+\end{itemize}
+
+\subsection{Thông số thời gian}
+\begin{table}[H]
+  \centering
+  \caption{Thông số thời gian, timeout và gửi lại}
+  \label{tab:timing}
+  \small
+  \begin{tabular}{|l|r|}
+    \hline
+    Thông số & Giá trị \\ \hline
+    Chu kỳ đọc cảm biến (End Device) và gửi telemetry (Gateway) & 5 s \\ \hline
+    Thời gian chờ ACK & 1 s \\ \hline
+    Số lần gửi tối đa một lệnh & 3 \\ \hline
+    Hẹn tắt đèn WC sau lần hiện diện cuối & 30 s \\ \hline
+    Tốc độ UART & 115\,200 bps, 8N1 \\ \hline
+    Hàng đợi RPC tại Gateway & 16 lệnh (FIFO) \\ \hline
+    Chu kỳ polling của ứng dụng / timeout RPC & 2,5 s / 12 s \\ \hline
+  \end{tabular}
+\end{table}

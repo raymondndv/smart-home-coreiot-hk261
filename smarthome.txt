@@ -1,0 +1,8 @@
+(http) curl -v -X POST http://app.coreiot.io/api/v1/pk5SnOl9vAHNjM6ilkrl/telemetry --header Content-Type:application/json --data "{temperature:25}"
+
+(mqtt) mosquitto_pub -d -q 1 -h app.coreiot.io -p 1883 -t v1/devices/me/telemetry -u "pk5SnOl9vAHNjM6ilkrl" -m "{temperature:25}"
+
+(access token)  jruevjdti9puwspe444g
+
+50756140-d1e2-11f1-9298-f795494fee72
+

@@ -1,0 +1,855 @@
+{
+  "version": 1,
+  "author": "SmartHome CoreIoT - Nhom 24",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 40,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "chip-bme280",
+      "id": "bme1",
+      "top": -120,
+      "left": -120,
+      "attrs": {
+        "temperature": "26.5",
+        "humidity": "62"
+      }
+    },
+    {
+      "type": "chip-pca9685",
+      "id": "pcaA",
+      "top": 40,
+      "left": 260,
+      "attrs": {
+        "i2cAddr": "64"
+      }
+    },
+    {
+      "type": "chip-pca9685",
+      "id": "pcaB",
+      "top": 320,
+      "left": 260,
+      "attrs": {
+        "i2cAddr": "65"
+      }
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "ds1",
+      "top": 260,
+      "left": -220,
+      "attrs": {
+        "temperature": "4"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_ds",
+      "top": 260,
+      "left": -110,
+      "attrs": {
+        "value": "4700"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_gas",
+      "top": 340,
+      "left": -260,
+      "attrs": {
+        "label": "Kitchen Gas"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_lux1",
+      "top": 340,
+      "left": -160,
+      "attrs": {
+        "label": "Bed1 Lux"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_lux2",
+      "top": 340,
+      "left": -60,
+      "attrs": {
+        "label": "Bed2 Lux"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_wc1",
+      "top": 470,
+      "left": -160,
+      "attrs": {
+        "color": "blue",
+        "label": "WC1 Motion"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_wc2",
+      "top": 470,
+      "left": -50,
+      "attrs": {
+        "color": "blue",
+        "label": "WC2 Motion"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_liv_tv",
+      "top": -140,
+      "left": 520,
+      "attrs": {
+        "color": "yellow",
+        "label": "Liv TV"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_liv_ac",
+      "top": -140,
+      "left": 580,
+      "attrs": {
+        "color": "blue",
+        "label": "Liv AC"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "srv_liv_fan",
+      "top": -160,
+      "left": 650,
+      "attrs": {
+        "label": "Liv Fan"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_liv_l1",
+      "top": -140,
+      "left": 820,
+      "attrs": {
+        "color": "white",
+        "label": "Liv L1"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_liv_l2",
+      "top": -140,
+      "left": 880,
+      "attrs": {
+        "color": "white",
+        "label": "Liv L2"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_b1_ac",
+      "top": 20,
+      "left": 520,
+      "attrs": {
+        "color": "blue",
+        "label": "Bed1 AC"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "srv_b1_fan",
+      "top": 0,
+      "left": 650,
+      "attrs": {
+        "label": "Bed1 Fan"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_b1_tv",
+      "top": 20,
+      "left": 580,
+      "attrs": {
+        "color": "yellow",
+        "label": "Bed1 TV"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_b1_l",
+      "top": 20,
+      "left": 820,
+      "attrs": {
+        "color": "white",
+        "label": "Bed1 Light"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_b2_ac",
+      "top": 180,
+      "left": 520,
+      "attrs": {
+        "color": "blue",
+        "label": "Bed2 AC"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "srv_b2_fan",
+      "top": 160,
+      "left": 650,
+      "attrs": {
+        "label": "Bed2 Fan"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_b2_tv",
+      "top": 180,
+      "left": 580,
+      "attrs": {
+        "color": "yellow",
+        "label": "Bed2 TV"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_b2_l",
+      "top": 180,
+      "left": 820,
+      "attrs": {
+        "color": "white",
+        "label": "Bed2 Light"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_kit_stv",
+      "top": 330,
+      "left": 520,
+      "attrs": {
+        "color": "red",
+        "label": "Stove PWM"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_kit_ovn",
+      "top": 330,
+      "left": 600,
+      "attrs": {
+        "color": "orange",
+        "label": "Oven"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_kit_frg",
+      "top": 330,
+      "left": 680,
+      "attrs": {
+        "color": "green",
+        "label": "Fridge"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_wc1",
+      "top": 450,
+      "left": 520,
+      "attrs": {
+        "color": "white",
+        "label": "WC1 Light"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_wc2",
+      "top": 450,
+      "left": 600,
+      "attrs": {
+        "color": "white",
+        "label": "WC2 Light"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:25",
+      "esp:16",
+      "cyan",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:17",
+      "esp:26",
+      "purple",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "bme1:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "bme1:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "bme1:SDA",
+      "esp:21",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "bme1:SCL",
+      "esp:22",
+      "yellow",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:SDA",
+      "esp:18",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:SCL",
+      "esp:19",
+      "yellow",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaB:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaB:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaB:SDA",
+      "esp:18",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaB:SCL",
+      "esp:19",
+      "yellow",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ds1:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ds1:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ds1:DQ",
+      "esp:4",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r_ds:1",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r_ds:2",
+      "esp:4",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_gas:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_gas:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_gas:SIG",
+      "esp:34",
+      "gold",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_lux1:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_lux1:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_lux1:SIG",
+      "esp:35",
+      "gold",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_lux2:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_lux2:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_lux2:SIG",
+      "esp:32",
+      "gold",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "btn_wc1:1.l",
+      "esp:13",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "btn_wc1:2.l",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "btn_wc2:1.l",
+      "esp:14",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "btn_wc2:2.l",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED0",
+      "led_liv_tv:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_liv_tv:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED1",
+      "led_liv_ac:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_liv_ac:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED2",
+      "srv_liv_fan:PWM",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "srv_liv_fan:V+",
+      "esp:5V",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "srv_liv_fan:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED3",
+      "led_liv_l1:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_liv_l1:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED4",
+      "led_liv_l2:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_liv_l2:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED5",
+      "led_b1_ac:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_b1_ac:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED6",
+      "srv_b1_fan:PWM",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "srv_b1_fan:V+",
+      "esp:5V",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "srv_b1_fan:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED7",
+      "led_b1_tv:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_b1_tv:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED8",
+      "led_b1_l:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_b1_l:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED9",
+      "led_b2_ac:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_b2_ac:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED10",
+      "srv_b2_fan:PWM",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "srv_b2_fan:V+",
+      "esp:5V",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "srv_b2_fan:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED11",
+      "led_b2_tv:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_b2_tv:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED12",
+      "led_b2_l:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_b2_l:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED13",
+      "led_kit_stv:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_kit_stv:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED14",
+      "led_kit_ovn:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_kit_ovn:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaA:LED15",
+      "led_kit_frg:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_kit_frg:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaB:LED0",
+      "led_wc1:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_wc1:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pcaB:LED1",
+      "led_wc2:A",
+      "limegreen",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_wc2:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

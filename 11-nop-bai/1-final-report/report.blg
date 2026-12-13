@@ -1,0 +1,70 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: report.aux
+Reallocating 'name_of_file' (item size: 1) to 31 items.
+A level-1 auxiliary file: chapters/front/declaration.aux
+Reallocating 'name_of_file' (item size: 1) to 31 items.
+A level-1 auxiliary file: chapters/front/acknowledge.aux
+Reallocating 'name_of_file' (item size: 1) to 28 items.
+A level-1 auxiliary file: chapters/front/abstract.aux
+Reallocating 'name_of_file' (item size: 1) to 27 items.
+A level-1 auxiliary file: chapters/main/overview.aux
+Reallocating 'name_of_file' (item size: 1) to 30 items.
+A level-1 auxiliary file: chapters/main/methodology.aux
+Reallocating 'name_of_file' (item size: 1) to 29 items.
+A level-1 auxiliary file: chapters/main/sys-design.aux
+Reallocating 'name_of_file' (item size: 1) to 23 items.
+A level-1 auxiliary file: chapters/main/eval.aux
+Reallocating 'name_of_file' (item size: 1) to 27 items.
+A level-1 auxiliary file: chapters/main/teamwork.aux
+Reallocating 'name_of_file' (item size: 1) to 6 items.
+The style file: plain.bst
+Reallocating 'name_of_file' (item size: 1) to 10 items.
+Reallocating 'name_of_file' (item size: 1) to 30 items.
+A level-1 auxiliary file: chapters/back/design-docs.aux
+Reallocating 'name_of_file' (item size: 1) to 29 items.
+A level-1 auxiliary file: chapters/back/test-suite.aux
+Reallocating 'name_of_file' (item size: 1) to 27 items.
+A level-1 auxiliary file: chapters/back/meetings.aux
+Database file #1: refs/refs.bib
+You've used 15 entries,
+            2118 wiz_defined-function locations,
+            580 strings with 5754 characters,
+and the built_in function-call counts, 3382 in all, are:
+= -- 329
+> -- 111
+< -- 3
++ -- 47
+- -- 32
+* -- 140
+:= -- 578
+add.period$ -- 41
+call.type$ -- 15
+change.case$ -- 57
+chr.to.int$ -- 0
+cite$ -- 15
+duplicate$ -- 137
+empty$ -- 325
+format.name$ -- 32
+if$ -- 722
+int.to.chr$ -- 0
+int.to.str$ -- 15
+missing$ -- 2
+newline$ -- 74
+num.names$ -- 30
+pop$ -- 92
+preamble$ -- 1
+purify$ -- 46
+quote$ -- 0
+skip$ -- 114
+stack$ -- 0
+substring$ -- 132
+swap$ -- 29
+text.length$ -- 3
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 60
+warning$ -- 0
+while$ -- 35
+width$ -- 17
+write$ -- 148
